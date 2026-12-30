@@ -37,7 +37,7 @@ public final class NoticeService extends Service {
     static final String ACTION_START = "cn.folddesk.live.action.NOTICE_START";
     static final String ACTION_RETRY = "cn.folddesk.live.action.NOTICE_RETRY";
     static final String ACTION_STOP = "cn.folddesk.live.action.NOTICE_STOP";
-    private static final String APP_VERSION = "0.6.33";
+    private static final String APP_VERSION = "0.6.34";
 
     private final AtomicBoolean stopping = new AtomicBoolean(false);
     private final Object wakeLock = new Object();

@@ -1,3 +1,4 @@
+import {scoped,slot} from './form.js';
 const TOUCH_MOVE_SLOP = 7;
 const DOUBLE_TAP_DRAG_MS = 260;
 const DOUBLE_TAP_DRAG_PX = 28;
@@ -115,6 +116,26 @@ function createPinch(video, cancelSingle, changed) {
         const [a, b] = fingers.values();
         return {x: (a.x+b.x)/2, y: (a.y+b.y)/2, distance: Math.max(8, Math.hypot(a.x-b.x, a.y-b.y))};
     }
+    function remember(){
+        if (!slot())return;
+        try {
+            const v=viewportState.get(video);
+            if(v)localStorage.setItem(scoped('FoldDesk.view'),JSON.stringify(v));
+            else localStorage.removeItem(scoped('FoldDesk.view'));
+        } catch {window.dispatchEvent(new Event('folddesk:storage-failed'));}
+    }
+    function restore(){
+        if(!slot())return;
+        cancel();
+        let view;
+        try {view=JSON.parse(localStorage.getItem(scoped('FoldDesk.view')));}catch {}
+        const good=v=>Number.isFinite(v)&&v>=0&&v<=1;
+        setView(view && Number.isFinite(view.zoom) && view.zoom>1 && view.zoom<=MAX_ZOOM &&
+            good(view.x) && good(view.y)?view:null);
+    }
+    window.addEventListener('folddesk:form',restore);
+    window.addEventListener('folddesk:save-fit',remember);
+    if(slot())requestAnimationFrame(restore);
     function begin() {
         const fit = fittedVideo(video);
         if (!fit || fingers.size !== 2) { base = null; return; }
@@ -173,6 +194,7 @@ function createPinch(video, cancelSingle, changed) {
         if (!fingers.size) {
             consuming = false;
             if ((viewportState.get(video)?.zoom || 1) < 1.04) setView(null);
+            remember();
         }
         return true;
     }
@@ -342,11 +364,11 @@ const REACH_KEY = 'FoldDesk.dragReach.v1';
 let reachOverride;
 export function dragReachEnabled() {
     if (reachOverride !== undefined) return reachOverride;
-    try { return localStorage.getItem(REACH_KEY) === '1'; } catch { return false; }
+    try { return localStorage.getItem(scoped(REACH_KEY)) === '1'; } catch { return false; }
 }
 export function setDragReach(enabled) {
     reachOverride = !!enabled;
-    try { localStorage.setItem(REACH_KEY, enabled ? '1' : '0'); } catch { /* session only */ }
+    try { localStorage.setItem(scoped(REACH_KEY), enabled ? '1' : '0'); } catch { /* session only */ }
 }
 
 export function mountVideoInput(video, send, usable, opts = {}) {
@@ -619,7 +641,8 @@ export function mountVideoInput(video, send, usable, opts = {}) {
     });
     window.addEventListener('blur', release);
     window.addEventListener('folddesk:orientation', release);
-    window.addEventListener('folddesk:session-end', pinch.reset);
+    window.addEventListener('folddesk:session-end',slot()?release:pinch.reset);
+    window.addEventListener('folddesk:form',()=>{release();cachedSensitivity=readJoystickSensitivity();});
     window.addEventListener('folddesk:fit-video', pinch.reset);
     window.addEventListener('resize', release);
     video.addEventListener('resize', release);
@@ -645,7 +668,7 @@ export function clampJoystickSensitivity(value) {
 
 export function readJoystickSensitivity() {
     try {
-        const raw = localStorage.getItem(JOYSTICK_SENSITIVITY_KEY);
+        const raw = localStorage.getItem(scoped(JOYSTICK_SENSITIVITY_KEY));
         if (raw !== null && raw !== '') return clampJoystickSensitivity(raw);
     } catch { /* Storage optional. */ }
     return DEFAULT_JOYSTICK_SENSITIVITY;
@@ -654,7 +677,7 @@ export function readJoystickSensitivity() {
 export function saveJoystickSensitivity(value) {
     const clean = clampJoystickSensitivity(value);
     try {
-        localStorage.setItem(JOYSTICK_SENSITIVITY_KEY, String(clean));
+        localStorage.setItem(scoped(JOYSTICK_SENSITIVITY_KEY), String(clean));
     } catch { /* Storage optional. */ }
     try {
         window.dispatchEvent(new CustomEvent('folddesk:sensitivity-change', {detail: {sensitivity: clean}}));

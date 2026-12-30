@@ -4,6 +4,28 @@
 
 **仅限非商业使用** · [协议条款](https://polyformproject.org/licenses/noncommercial/1.0.0) · [第三方组件](THIRD_PARTY.md)
 
+## 0.6.34 · 会话模式与四套布局
+
+在 Windows 设置里开启「允许手机使用会话模式」。授权只对当前配对有效。外屏竖屏默认打开会话选择，其他形态默认进入电脑模式。在「联网」面板可以手动切换。
+
+- 手机只展示近一天有任务状态、且能找到本地对话记录的 Codex 和 Antigravity 会话。显示最近片段，不宣称所有进程都可读取。窄屏点标题切换，宽屏左侧选会话。列表不是实时进程清单。
+- 单指浏览，停在底部才跟随新回复。按会话暂存草稿，断开配对或手动断开后清除。阅读时暂停电脑画面、指针和麦克风。
+- 发送前核对会话、版本、前台窗口和唯一空编辑框。桌面软件的可访问性支持因版本而异，无法确定时保留草稿并提示回电脑操作。不会自动同意审批。
+- 内屏、外屏各自保存横屏和竖屏配置。首次进入继承已有布局，可在「布局方案」复制和重置当前屏幕。屏幕形态从 Android 显示指标推断，特殊分屏环境需真机验证。
+
+### 回归入口
+
+在 [Android 构建说明](android-live/BUILD.md) 中生成离线界面后运行下列命令。主机测试还需要安装 Windows 依赖。
+
+```powershell
+$env:PYTHONPATH = "$PWD/host;$PWD/tests"
+python -B tests/harness34.py
+node tests/reader34.cjs out/live.html
+node tests/forms34.cjs out/live.html
+```
+
+[设计依据和社区故障场景](docs/references.md) · 这些测试覆盖模拟窗口、浏览器和本地回环，无法替代具体手机系统与真实编辑器的端到端验证。
+
 ## 分支
 
 - [main](https://github.com/MingoYung/FoldDesk/tree/main) 保存公开基线。

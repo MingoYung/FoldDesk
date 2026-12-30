@@ -78,5 +78,5 @@ export function inbox(send, ready) {
         if(file)throw new Error('已有文件正在传输');
         if(!send({type:'download',op:'open'}))throw new Error('请检查连接');
     }
-    return {receive,accept,cancel,open};
+    return {receive,accept,cancel,open,busy:()=>!!file};
 }

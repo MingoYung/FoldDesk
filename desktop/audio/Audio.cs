@@ -5,8 +5,8 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading;
 [assembly:System.Reflection.AssemblyTitle("Fold Desk Audio")]
-[assembly:System.Reflection.AssemblyFileVersion("0.6.33.0")]
-[assembly:System.Reflection.AssemblyVersion("0.6.33.0")]
+[assembly:System.Reflection.AssemblyFileVersion("0.6.34.0")]
+[assembly:System.Reflection.AssemblyVersion("0.6.34.0")]
 public static class Audio {
     [ComImport,Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] class Devices {}
     [ComImport,Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]

@@ -1,3 +1,4 @@
+import {mountReader} from './reader.js';
 import {linkHealth} from './live-health.js';
 import {defaults, keyChoices, validChord} from './keys.js';
 import {readLayout, saveLayout, getOrientation, setOrientation as persistOrientation} from './preferences.js';
@@ -53,7 +54,7 @@ export function createController(screen, onState) {
     };
     let current = null, generation = 0, micSeq = 0, track = null, startingMic = false;
     let nativePaused = false, userStopped = false;
-    let scanning = false, connectWhenVisible = false, preparingAttempt = 0, panelRef = null;
+    let scanning = false, connectWhenVisible = false, preparingAttempt = 0, panelRef = null, reader = null;
     let turboRetryTimer = 0;
 
     const HOLD_KEY='FoldDesk.live.standby.minutes.v1';
@@ -88,6 +89,7 @@ export function createController(screen, onState) {
             window.dispatchEvent(new CustomEvent('folddesk:relative-support', {detail: {supported: info.relativePointer}}));
         }
         for (const cb of listeners) cb({...info});
+        reader?.sync();
     }
 
     function setNativeVideoMode(on) {
@@ -109,7 +111,10 @@ export function createController(screen, onState) {
     fitButton.title = '恢复完整桌面';
     fitButton.innerHTML = '<svg class="fd-icon" width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-fit"></use></svg><span></span>';
     const fitLabel = fitButton.querySelector('span');
-    fitButton.addEventListener('click', () => window.dispatchEvent(new Event('folddesk:fit-video')));
+    fitButton.addEventListener('click', () => {
+        window.dispatchEvent(new Event('folddesk:fit-video'));
+        window.dispatchEvent(new Event('folddesk:save-fit'));
+    });
     const stage = screen.parentElement;
     stage.appendChild(fitButton);
     const updatePosition = mountDesktopPlacement(video, syncNativeVideoRect);
@@ -153,7 +158,9 @@ export function createController(screen, onState) {
     function send(msg, opts) {
         if (current?.interruption && !['release','disconnect','ping'].includes(msg.type) &&
                 !(msg.type==='microphone' && msg.enabled===false)) return false;
-        if (current?.hold && !['standby','resume','ping','disconnect','noticeAck'].includes(msg.type)) return false;
+        if (current?.hold && !['standby','resume','ping','disconnect','noticeAck'].includes(msg.type) &&
+                !(msg.type==='harness' && current.hold.reader && !current.hold.sent &&
+                !document.hidden && !nativePaused && !userStopped && current.hold.id===msg.id)) return false;
         if (current?.turbo) {
             if (typeof window.FoldDeskNative?.turboSend !== 'function') return false;
             try { return Boolean(window.FoldDeskNative.turboSend(JSON.stringify(msg))); } catch { return false; }
@@ -689,6 +696,7 @@ export function createController(screen, onState) {
         ++generation;
         cancelSwitch();
         const s = current;
+        reader?.hide(userStopped);
         if (preparingAttempt) {
             nativeCall('cancelPrepare', {attempt: preparingAttempt}).catch(() => {});
             preparingAttempt = 0;
@@ -749,6 +757,21 @@ export function createController(screen, onState) {
         if (!packet || !current) return;
         if (current.hold) {
             const h=current.hold;
+            if (h.reader && packet.id===h.id && !h.sent && !document.hidden && !nativePaused) {
+                if(packet.type==='harness') { reader?.receive(packet); return; }
+                if(packet.type==='standbyAck'){
+                    if(packet.paused && packet.reader===1) {
+                        clearTimeout(h.wait);
+                        reader?.ready(h.id);
+                        return;
+                    }
+                    if(packet.denied && packet.paused===false){
+                        current.readerAllowed=false;
+                        reader?.revoked();
+                        h.sent=true;
+                    }
+                }
+            }
             if (!current.turbo && packet.type==='standbyNotice' && packet.id===h.id &&
                     !h.sent && Date.now()<h.until && (nativePaused || document.hidden)) {
                 try {
@@ -793,6 +816,8 @@ export function createController(screen, onState) {
             nativeCall('resumeTicket',{value:current.proof}).catch(()=>{});
         }
         current.canHold=packet.standbyV===1;
+        current.canRead=packet.harnessV===1 && current.canHold;
+        current.readerAllowed=current.canRead && packet.readerAllowed===true;
         current.imageChannel=packet.imageV===1;
         syncStandby();
         const parts = {
@@ -1269,11 +1294,16 @@ export function createController(screen, onState) {
         if (document.hidden || nativePaused) suspend();
         else switchNetwork(true);
     }
-    function tryHold(seconds) {
+    function tryHold(seconds,reading=false) {
         const s=current;
         if (!s?.canHold || s.interruption || userStopped || info.status!=='connected' || info.route!=='direct' ||
-                !Number.isInteger(seconds) || seconds<=0 || seconds!==info.standbyMinutes*60 ||
-                startingMic || (lead && !lead.ready)) return false;
+                !Number.isInteger(seconds) || seconds<=0 || (!reading && seconds!==info.standbyMinutes*60) ||
+                (reading ? (!s.readerAllowed || !!s.hold || document.hidden || nativePaused || s.upload ||
+                    downloads.busy() || panelRef?.isImeOpen() || startingMic) : (startingMic || (lead && !lead.ready)))) return false;
+        if (s.hold?.reader) {
+            reader?.hide(false);
+            clearHold(s);
+        }
         if (s.hold) {
             if (Date.now() >= s.hold.until) return false;
             // A second lifecycle callback (or a cancelled route probe) cannot renew the lease.
@@ -1296,15 +1326,17 @@ export function createController(screen, onState) {
         clearInterval(s.timer);
         stopHealth(s);
         s.upload=null;
-        const h=s.hold={id:++holdSerial, until:Date.now()+seconds*1000};
+        const h=s.hold={id:++holdSerial, reader:reading, until:reading?Infinity:Date.now()+seconds*1000};
         cover.hidden=false;
         const request={type:'standby', id:h.id, seconds};
-        try {
+        if(reading) request.reader=1;
+        else try {
             const mask=window.FoldDeskNative?.noticeMask?.();
             if (Number.isInteger(mask) && mask>0 && mask<=31) request.noticeMask=mask;
         } catch {}
-        if (!send(request)) return false;
-        h.expiry=setTimeout(()=>lostHold(s,h), seconds*1000);
+        if (!send(request)) {clearHold(s);if(reading)switchNetwork(true);return false;}
+        if (reading) h.wait=setTimeout(()=>lostHold(s,h),5000);
+        else h.expiry=setTimeout(()=>lostHold(s,h), seconds*1000);
         if (!s.turbo) h.beat=setInterval(()=>{
             if (s===current && s.hold===h && !h.sent && !send({type:'ping'})) lostHold(s,h);
         },12000);
@@ -1369,7 +1401,7 @@ export function createController(screen, onState) {
     }
     function resume() {
         if(document.hidden || nativePaused || userStopped || scanning) return;
-        if(current?.hold) { void returnFromHold(current); return; }
+        if(current?.hold) { if(!current.hold.reader) void returnFromHold(current); return; }
         if(current ||
                 !connectWhenVisible || info.status==='connecting' || turboRetryTimer)return;
         const pairedNow=connectWhenVisible==='paired';
@@ -1436,8 +1468,28 @@ export function createController(screen, onState) {
     Promise.resolve().then(() => {
         const panel = mountLivePanel(api);
         panelRef = panel;
+        reader = mountReader({
+            state:()=>({
+                owner:autoHost, available:!!current?.canRead, allowed:!!current?.readerAllowed,
+                active:usable() && !userStopped,
+                blocked:!!(current?.upload || downloads.busy() || startingMic || panel.isImeOpen() ||
+                    document.querySelector('dialog[open],#app[data-editing="true"]')),
+            }),
+            begin:()=>{panel.closePanel(); return tryHold(30,true) && current?.hold?.id;},
+            stop:(revoked=false)=>{
+                const s=current,h=s?.hold;
+                if(!h?.reader || h.sent || nativePaused || document.hidden) return;
+                if(revoked)s.readerAllowed=false;
+                h.sent=true;
+                clearTimeout(h.wait);
+                h.wait=setTimeout(()=>lostHold(s,h),3500);
+                if(!send({type:'resume',id:h.id}))lostHold(s,h);
+            },
+            send, disconnect,
+        });
         const dismiss = window.foldDeskDismissDialog;
         window.foldDeskDismissDialog = () => {
+            if(reader?.back()) return true;
             if (dismiss && dismiss()) return true;
             if (panel && typeof panel.dismissTransient === 'function' && panel.dismissTransient()) return true;
             const drawer = document.getElementById('fdl-drawer-layer');

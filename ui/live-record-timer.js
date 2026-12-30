@@ -1,7 +1,8 @@
+import {scoped} from './form.js';
 // Relative to the usable stage, independent of the video transform and the key layout.
 export function mountRecordTimer(stage, badge, stop) {
-    const key=()=>'FoldDesk.record-timer.v1.'+
-        (document.getElementById('app').dataset.orientation==='landscape'?'landscape':'portrait');
+    const key=()=>scoped('FoldDesk.record-timer.v1.'+
+        (document.getElementById('app').dataset.orientation==='landscape'?'landscape':'portrait'));
     const clamp=(n,max)=>Math.max(0,Math.min(n,max));
     const bounds=()=>({x:Math.max(0,stage.clientWidth-badge.offsetWidth-8),
                        y:Math.max(0,stage.clientHeight-badge.offsetHeight-8)});
@@ -92,9 +93,11 @@ export function mountRecordTimer(stage, badge, stop) {
     obs.observe(stage,{attributes:true,attributeFilter:['class']});
     window.addEventListener('resize',resize);
     window.addEventListener('folddesk:orientation',resize);
+    window.addEventListener('folddesk:form',resize);
     return {refresh,reset(){end();},destroy(){
         end();cancelAnimationFrame(frame);size?.disconnect();obs.disconnect();
         window.removeEventListener('resize',resize);
         window.removeEventListener('folddesk:orientation',resize);
+        window.removeEventListener('folddesk:form',resize);
     }};
 }

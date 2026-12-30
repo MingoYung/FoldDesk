@@ -283,7 +283,7 @@ class NativeTurboSession:
 
     def _status_payload(self):
         return {
-            "type": "status", "standbyV": 1, "repairV": 1, "switch": self.switch_ticket, "fileReceive": True,
+            "type": "status", "standbyV": 1, **self.standby.reader_status(), "repairV": 1, "switch": self.switch_ticket, "fileReceive": True,
             "transport": "turbo",
             "bitrateKbps": self._encoder.mode,
             "encoderKbps": self._encoder.applied_bitrate // 1000,
@@ -311,7 +311,7 @@ class NativeTurboSession:
         async with self._send_lock:
             if payload.get('type')=='standbyNotice' and (not self.standby.paused or payload['id']!=self.standby.last_id):
                 return
-            if self.standby.paused and payload.get('type') not in ('standbyAck', 'pong', 'standbyNotice'):
+            if self.standby.paused and payload.get('type') not in ('standbyAck', 'pong', 'standbyNotice','harness'):
                 return
             if not self._closing and not ws.closed:
                 try:
@@ -531,7 +531,11 @@ class NativeTurboSession:
             kind = msg.get("type")
             transition = self.standby.command(msg)
             if transition:
-                if transition == 'pause':
+                if transition == 'reader':
+                    self._expires=time.monotonic()+30
+                elif transition == 'denied':
+                    await self._send_json({'type':'standbyAck','id':msg.get('id'),'paused':False,'denied':True})
+                elif transition == 'pause':
                     self._expires = time.monotonic() + msg['seconds']
                     self._take_video()
                     self._input.release()

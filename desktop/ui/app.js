@@ -267,6 +267,10 @@
   // Settings View DOM
   var settingsStatusPillEl = document.getElementById('settings-status-pill');
   var settingsStatusTextEl = document.getElementById('settings-status-text');
+  var readerSwitch = document.getElementById('reader-switch');
+  readerSwitch.addEventListener('click',function(){
+    if(!readerSwitch.disabled)postAction({action:'reader',enabled:!state.readerAllowed});
+  });
   var autostartSwitchBtn = document.getElementById('autostart-switch');
   var settingsServiceDescEl = document.getElementById('settings-service-desc');
 
@@ -691,6 +695,7 @@
       hasCustomChrome: hasCustomChromeField,
       maximized: hasCustomChromeField ? Boolean(raw.maximized) : false,
       nativeDrag: hasCustomChromeField && typeof raw.nativeDrag === 'boolean' ? raw.nativeDrag : true,
+      readerAllowed:raw.readerAllowed===true,reading:raw.reading===true && raw.standby===true,
       autoStart: Boolean(raw.autoStart),
       lan: typeof raw.lan === 'string' ? raw.lan.trim() : '',
       companionLan: typeof raw.companionLan === 'string' ? raw.companionLan.trim() : '',
@@ -1123,7 +1128,10 @@
           (!activeEl || activeEl === document.body || activeEl === document.documentElement)));
 
     var meta = hasState
-      ? (state.standby ? {
+      ? (state.reading ? {
+          label:'会话模式',tone:'keep',sidebarSub:'手机正在查看会话',
+          pcDesc:'桌面画面和声音已暂停。',settingsDesc:'会话内容只发给已配对的手机。'
+        } : state.standby ? {
           label: '后台保持', tone: 'keep', sidebarSub: '画面和声音已暂停',
           pcDesc: '手机在后台保持连接。画面、声音和远程操作已暂停。',
           settingsDesc: '手机在后台保持连接，超时后会自动断开。'
@@ -1216,7 +1224,7 @@
           cancelled: '发送已取消，可以重新选择文件。',
           error: '发送未完成。请检查连接和文件大小，再重新选择。'
         };
-        var desc = state.standby ? '画面、声音和远程操作已暂停，回到前台可继续。'
+        var desc = state.reading ? '手机正在查看会话。切回电脑模式后可传文件。' : state.standby ? '画面、声音和远程操作已暂停，回到前台可继续。'
           : !activePhone ? (state.status === 'ready' ? '在手机上打开 Fold Desk 即可连接这台电脑。' : meta.pcDesc)
           : pending.file ? '正在打开文件选择器…'
           : Object.prototype.hasOwnProperty.call(stages,state.fileStage) ? stages[state.fileStage] :
@@ -1235,7 +1243,7 @@
       liveSendFile.setAttribute('aria-busy',String(!!busyStage));
       var hint = document.getElementById('send-hint');
       hint.hidden = !liveSendFile.disabled;
-      hint.textContent = pending.service ? '等待服务切换' : state.standby ? '手机回到前台后可发送'
+      hint.textContent = pending.service ? '等待服务切换' : state.reading ? '请先切回电脑模式' : state.standby ? '手机回到前台后可发送'
         : !activePhone ? '手机连接后可发送' : pending.file ? '打开选择器…' : busyStage ?
           ({choosing:'正在选择文件',confirming:'等待手机确认',sending:'正在发送文件'})[state.fileStage] : '';
 
@@ -1366,6 +1374,8 @@
     settingsStatusTextEl.textContent = meta.label;
     settingsServiceDescEl.textContent = meta.settingsDesc;
 
+    readerSwitch.disabled = !hasState || !state.paired || state.status==='error';
+    readerSwitch.setAttribute('aria-checked',state.paired && state.readerAllowed?'true':'false');
     autostartSwitchBtn.disabled = !hasState || pending.autoStart;
     autostartSwitchBtn.setAttribute('aria-checked', state.autoStart ? 'true' : 'false');
 

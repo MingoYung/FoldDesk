@@ -7,6 +7,7 @@
   <title>FoldDesk · 远程桌面</title>
   <link rel="icon" href="./launcher.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./desk.css">
+  <link rel="stylesheet" href="./reader.css">
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" id="fd-symbols" width="0" height="0" aria-hidden="true" focusable="false">
@@ -765,6 +766,14 @@
       </div>
       <div class="modal-body">
         <div id="layouts-manage">
+          <div id="layouts-displays" hidden>
+            <label for="layouts-form">从其他屏幕复制</label>
+            <div class="scheme-save">
+              <select class="text-input" id="layouts-form" aria-label="复制来源"></select>
+              <button class="pill-btn pill-surface" id="layouts-clone" type="button">复制</button>
+              <button class="pill-btn pill-ghost" id="layouts-clear" type="button">重置当前</button>
+            </div>
+          </div>
           <form id="layouts-save" class="scheme-save">
             <input class="text-input" id="layouts-name" placeholder="方案名，如「外屏办公」" aria-label="方案名" maxlength="24" autocomplete="off" enterkeyhint="done">
             <button class="pill-btn pill-primary" type="submit">保存当前</button>

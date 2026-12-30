@@ -43,7 +43,7 @@ if ($SyncUiGuide) {
         '// Do not hand-edit; run desktop/cli/build.ps1 -SyncUiGuide to regenerate.',
         '(function () {',
         '  window.FOLD_DESK_HARNESS_GUIDE = {',
-        '    version: "0.6.33",',
+        '    version: "0.6.34",',
         '    defaultCliPath: "C:\\Program Files\\FoldDesk\\folddesk-notify.exe",',
         '    text: ' + $jsonText,
         '  };',
