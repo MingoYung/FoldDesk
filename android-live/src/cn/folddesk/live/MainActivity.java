@@ -42,6 +42,28 @@ public final class MainActivity extends Activity {
     private StartupOverlayView startupOverlay;
     private WebView web;
     private LiveBridge bridge;
+    private volatile String displayForm="";
+    String screenForm(){return displayForm;}
+    private void updateDisplayForm() {
+        android.graphics.Point size=new android.graphics.Point();
+        if (android.os.Build.VERSION.SDK_INT>=30) {
+            android.graphics.Rect b=getWindowManager().getMaximumWindowMetrics().getBounds();
+            size.set(b.width(),b.height());
+        } else getWindowManager().getDefaultDisplay().getRealSize(size);
+        final int min=Math.min(size.x,size.y),max=Math.max(size.x,size.y);
+        if(min<=0)return;
+        String next=DisplayForm.choose(min,max,getResources().getDisplayMetrics().density);
+        if(!next.equals(displayForm)){
+            displayForm=next;
+            if(web!=null)web.evaluateJavascript("window.dispatchEvent(new Event('folddesk:display'))",null);
+        }
+    }
+    private final Runnable settleDisplay=this::updateDisplayForm;
+    private void checkDisplay() {
+        if(root==null)return;
+        root.removeCallbacks(settleDisplay);
+        root.postDelayed(settleDisplay,220);
+    }
     final PhoneImage phoneImage = new PhoneImage();
     private boolean foreground;
     private boolean permissionDialog;
@@ -99,12 +121,14 @@ public final class MainActivity extends Activity {
         });
         root.addView(startupOverlay, new FrameLayout.LayoutParams(-1, -1));
         setContentView(root);
+        updateDisplayForm();
         viewport.restoreDirection();
         startDesk(getPreferences(Context.MODE_PRIVATE).getBoolean("software", false));
     }
 
     @Override public void onConfigurationChanged(Configuration config) {
         super.onConfigurationChanged(config);
+        checkDisplay();
         // Keep the same connection, decoder and input target across a window turn.
         if (root != null) root.requestApplyInsets();
     }
@@ -331,6 +355,7 @@ public final class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
+        checkDisplay();
         foreground = true;
         NoticeStore.leaveBackground(this);
         NoticeService.resumeIfEnabled(this);

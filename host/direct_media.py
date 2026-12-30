@@ -859,7 +859,7 @@ class DirectSession:
                 "protocol": local.transport.lower(), "candidateType": remote.type}
 
     def _send(self, payload):
-        if self.standby.paused and payload.get('type') not in ('standbyAck', 'pong', 'standbyNotice'):
+        if self.standby.paused and payload.get('type') not in ('standbyAck', 'pong', 'standbyNotice','harness'):
             return
         if not self._closing and self._channel is not None and self._channel.readyState == "open":
             self._channel.send(json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
@@ -867,7 +867,7 @@ class DirectSession:
     def _status(self):
         if self.standby.paused:
             return
-        self._send({"type": "status", "standbyV": 1, "repairV": 1, "imageV": 1, "switch": self.switch_ticket, "fileReceive": True, "bitrateKbps": self._encoder.mode,
+        self._send({"type": "status", "standbyV": 1, **self.standby.reader_status(), "repairV": 1, "imageV": 1, "switch": self.switch_ticket, "fileReceive": True, "bitrateKbps": self._encoder.mode,
                     "encoderKbps": self._encoder.applied_bitrate // 1000, **self.audio.status(),
                     "textInput": True, "relativePointer": True,
                     "videoCodec": getattr(self._encoder, "codec_name", "vp8"),
@@ -903,7 +903,11 @@ class DirectSession:
             kind = msg.get("type")
             transition = self.standby.command(msg)
             if transition:
-                if transition == 'pause':
+                if transition == 'reader':
+                    self._expires=time.monotonic()+30
+                elif transition == 'denied':
+                    self._send({'type':'standbyAck','id':msg.get('id'),'paused':False,'denied':True})
+                elif transition == 'pause':
                     self._expires = time.monotonic() + msg['seconds']
                     self._input.release()
                     self.outbox.suspend()

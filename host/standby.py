@@ -5,6 +5,7 @@ import inspect
 import time
 
 from session_labels import status_fields
+from harness_lane import Lane
 
 from aiortc import VideoStreamTrack
 from aiortc.mediastreams import MediaStreamError
@@ -14,6 +15,7 @@ class Standby:
     """Mutated on the session event loop. Capture workers only read the revision."""
     def __init__(self):
         self.alerts = None
+        self.gate = self.lane = self.writer = None
         self.revision = 0
         self.last_id = 0
         self.paused = False
@@ -23,6 +25,17 @@ class Standby:
         self.capture = threading.Event()
         self.capture.set()
 
+    def attach_reader(self, gate, writer):
+        self.gate,self.writer=gate,writer
+
+    def reader_status(self):
+        return dict(harnessV=1,readerAllowed=bool(self.gate.enabled)) if self.gate else {}
+
+    def close_reader(self):
+        if self.lane:
+            self.lane.stop()
+            self.lane=None
+
     def command(self, msg):
         kind = msg.get('type')
         if kind == 'standby':
@@ -30,15 +43,22 @@ class Standby:
             if (type(ident) is not int or not 0 < ident <= 2147483647 or
                     type(seconds) is not int or not 1 <= seconds <= 1800):
                 raise ValueError('无效的后台保持时长')
-            if self.paused or ident <= self.last_id:
+            reading = msg.get('reader')==1
+            if ident<=self.last_id or (self.paused and (not self.lane or reading)):
                 return 'ignore'
+            if reading and (not self.gate or not self.gate.enabled or seconds!=30):
+                return 'denied'
+            self.close_reader()
             self.last_id = ident
             self.paused = True
             self.display_until_ms = int(time.time() * 1000) + seconds * 1000
             self.revision += 1
             self.capture.clear()
             self.ready.clear()
-            if self.alerts:
+            if reading:
+                self.display_until_ms=0
+                self.lane=Lane(self.gate,lambda:self.paused and self.last_id==ident and self.lane is not None,self.writer)
+            elif self.alerts:
                 self.alerts.start(msg.get('noticeMask'), ident, seconds)
             return 'pause'
         if kind == 'resume':
@@ -52,6 +72,11 @@ class Standby:
             self.ready.set()
             self.capture.set()
             return 'resume'
+        if kind=='harness':
+            if self.lane and type(msg.get('id')) is int and msg['id']==self.last_id:
+                self.lane.receive(msg)
+                return 'reader'
+            return 'ignore'
         if kind == 'noticeAck':
             if self.paused and self.alerts and type(msg.get('id')) is int and msg['id']==self.last_id:
                 self.alerts.confirm(msg.get('noticeId'))
@@ -61,11 +86,12 @@ class Standby:
         return None
 
     def stop_notices(self):
+        self.close_reader()
         if self.alerts:
             self.alerts.stop()
 
     def reply(self):
-        return dict(type='standbyAck', id=self.last_id, paused=self.paused)
+        return dict(type='standbyAck', id=self.last_id, paused=self.paused, **({'reader':1} if self.lane else {}))
 
 
 class StandbyAlerts:

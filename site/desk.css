@@ -4058,3 +4058,14 @@ svg.fd-icon {flex:none; vertical-align:middle; pointer-events:none; stroke:curre
 svg.fd-icon[width="16"] {width:16px !important; height:16px !important;}
 svg.fd-icon[width="18"] {width:18px !important; height:18px !important;}
 svg.fd-icon[width="20"] {width:20px !important; height:20px !important;}
+
+#layouts-displays {padding:12px 0 16px;margin-bottom:16px;border-bottom:1px solid #ffffff20;}
+#layouts-displays label {display:block;margin-bottom:8px;color:#b7c9df;font-size:13px;}
+#layouts-displays .scheme-save {flex-wrap:wrap;gap:6px}
+#layouts-displays .text-input {flex:1 0 104px;padding:0 6px;color:#edf4ff;background:#182535;}
+#layouts-displays :is(select,button) {min-height:44px;}
+#layouts-displays .pill-btn {padding-inline:9px;}
+@media(prefers-reduced-motion:no-preference) {
+  #app.fd-reflow #key-overlay {animation:fd-reflow-in .18s ease-out;}
+  @keyframes fd-reflow-in {from {opacity:.45}to {opacity:1}}
+}

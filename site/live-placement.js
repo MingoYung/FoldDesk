@@ -1,3 +1,4 @@
+import {scoped} from './form.js';
 // A layout belongs to the user's chosen orientation. Save the fraction of
 // free space, so folding, different aspect ratios and the IME never crop it.
 import {getVideoContentRect} from './live-input.js';
@@ -6,7 +7,7 @@ export function mountDesktopPlacement(video, refresh) {
     const screen = video.parentElement;
     const app = document.getElementById('app');
     const mode = () => app.dataset.orientation === 'landscape' ? 'landscape' : 'portrait';
-    const key = () => 'FoldDesk.desktop-placement.v1.' + mode();
+    const key = () => scoped('FoldDesk.desktop-placement.v1.' + mode());
     const valid = n => Number.isFinite(n) && n >= 0 && n <= 1;
     const read = () => {
         try {

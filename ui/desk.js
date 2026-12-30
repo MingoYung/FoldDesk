@@ -1,3 +1,4 @@
+import {slot,flag,scoped,slotLabel} from './form.js';
 import {glyph} from './glyph.js';
 import {createController} from './controller.js';
 import {mountLayouts} from './layout-schemes.js';
@@ -1538,6 +1539,7 @@ function setKeysHidden(nextHidden) {
 
 toggleKeysBtn.addEventListener('click', () => {
   setKeysHidden(!keysHidden);
+  flag('FoldDesk.hideKeys',keysHidden);
 });
 
 // ---------------------------------------------------------------------------
@@ -1935,7 +1937,10 @@ function extraKeys(on) {
   gridMore.setAttribute('aria-expanded',String(on));
   gridMore.textContent=on?'收起':'更多';
 }
-railMore.onclick=gridMore.onclick=()=>extraKeys(!keyOverlayEl.hasAttribute('data-extra'));
+railMore.onclick=gridMore.onclick=()=>{
+  extraKeys(!keyOverlayEl.hasAttribute('data-extra'));
+  flag('FoldDesk.extraKeys',keyOverlayEl.hasAttribute('data-extra'));
+};
 railPointer.onclick=()=>toggleJoy(false);
 railJoy.onclick=()=>toggleJoy(!transientJoy || transientJoy.hidden);
 railKeyboard.onclick=()=>{ if(canSendInput())ctl.toggleKeyboard?.(railKeyboard); };
@@ -1982,7 +1987,7 @@ function renderOverlay() {
   if(transientJoy)releaseJoystick();
   transientJoy=null;
   keyOverlayEl.replaceChildren(fragment,toolRail,gridMore);
-  extraKeys(false);
+  extraKeys(!isEditing && !keysHidden && flag('FoldDesk.extraKeys'));
   railPointer.setAttribute('aria-pressed','true');
   railJoy.setAttribute('aria-pressed','false');
   arrangeStock(bounds);
@@ -2506,7 +2511,7 @@ function syncEditChrome() {
 
 function readDockPlacement() {
   try {
-    const raw = localStorage.getItem(DOCK_STORAGE_KEY);
+    const raw = localStorage.getItem(scoped(DOCK_STORAGE_KEY));
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (Number.isFinite(parsed?.x) && Number.isFinite(parsed?.y)) {
@@ -2518,8 +2523,8 @@ function readDockPlacement() {
 
 function saveDockPlacement(pos) {
   try {
-    if (!pos) localStorage.removeItem(DOCK_STORAGE_KEY);
-    else localStorage.setItem(DOCK_STORAGE_KEY, JSON.stringify({x: clamp01(pos.x), y: clamp01(pos.y)}));
+    if (!pos) localStorage.removeItem(scoped(DOCK_STORAGE_KEY));
+    else localStorage.setItem(scoped(DOCK_STORAGE_KEY), JSON.stringify({x: clamp01(pos.x), y: clamp01(pos.y)}));
   } catch { /* Ignore storage errors. */ }
 }
 
@@ -2696,6 +2701,10 @@ function setEditingMode(nextEditing) {
     setKeysHidden(false);
   }
   isEditing = target;
+  if(!isEditing && slot()){
+    setKeysHidden(flag('FoldDesk.hideKeys'));
+    extraKeys(!keysHidden && flag('FoldDesk.extraKeys'));
+  }
   if (!isEditing) {
     selectedIndex = -1;
     hideSnapGuides();
@@ -5399,3 +5408,40 @@ layout = cloneLayout(ctl.readLayout());
 notifyLayoutPresence();
 renderConnectionState();
 renderOverlay();
+
+function formDisplay(){
+  if(!slot())return;
+  appEl.dataset.form=slot();
+  if(!isEditing)setKeysHidden(flag('FoldDesk.hideKeys'));
+  layoutsBtn.title=slotLabel()+' · 布局方案';
+  layoutsBtn.setAttribute('aria-label',layoutsBtn.title);
+}
+formDisplay();
+window.addEventListener('folddesk:form-leave',()=>{
+  cancelKeyPresses();
+  releaseJoystick();
+  cancelActiveGesture();
+  cancelDockDrag();
+  if(isBatchAdjusting())restoreBatchSnapshotInternal();
+  else flushInspectorIfDirty();
+  if(isEditing) {
+    for(const d of document.querySelectorAll('dialog[open]'))d.close('cancel');
+    setEditingMode(false);
+  }
+});
+window.addEventListener('folddesk:form',e=>{
+  inspectorDirty=false; selectedIndex=-1;
+  dockPosition=readDockPlacement();
+  layout=cloneLayout(ctl.readLayout());
+  formDisplay();
+  notifyLayoutPresence();
+  renderOverlay();
+  projectDockPosition();
+  scheduleReproject();
+  window.dispatchEvent(new Event('folddesk:layout-restored'));
+  appEl.classList.add('fd-reflow');
+  setTimeout(()=>appEl.classList.remove('fd-reflow'),230);
+  if(e.detail.reload)showToast(slotLabel()+'布局已更新');
+  announce('使用'+slotLabel()+'布局');
+});
+window.addEventListener('folddesk:storage-failed',()=>showToast('手机空间不足，部分偏好未保存',true));

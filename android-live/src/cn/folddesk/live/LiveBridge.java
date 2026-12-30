@@ -51,6 +51,7 @@ final class LiveBridge {
     private volatile int directEditor;
 
     @SuppressWarnings("deprecation")
+    @JavascriptInterface public String screenForm() {return activity.screenForm();}
     @JavascriptInterface public String imeLanguage() {
         if (closed.get() || paused || !sessionOpen) return "";
         try {

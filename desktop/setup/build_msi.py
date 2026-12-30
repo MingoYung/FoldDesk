@@ -7,7 +7,7 @@ import uuid
 import msilib as m
 from msilib import schema, sequence
 
-VERSION='0.6.33'
+VERSION='0.6.34'
 UPGRADE='{F16E2568-99F2-4190-A13E-9E5F433027D7}'
 
 def guid(key):

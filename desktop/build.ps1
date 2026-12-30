@@ -20,6 +20,9 @@ $argsForCsc = @('/nologo','/target:winexe','/platform:x64','/optimize+','/codepa
     ('/resource:'+(Join-Path $PSScriptRoot 'Fold Desk.ico')+',FoldDesk.AppIcon'),
     ('/win32manifest:'+(Join-Path $PSScriptRoot 'desktop.manifest')),
     '/r:System.Windows.Forms.dll','/r:System.Drawing.dll','/r:System.Management.dll','/r:System.Web.Extensions.dll','/r:Microsoft.CSharp.dll')
+foreach($assembly in @('UIAutomationClient','UIAutomationTypes','WindowsBase')){
+    $argsForCsc+=('/r:'+(Join-Path (Split-Path $compiler) ('WPF\'+$assembly+'.dll')))
+}
 foreach($assembly in $binFiles){$argsForCsc+=('/r:'+$assembly)}
 foreach($source in (Get-ChildItem -LiteralPath $PSScriptRoot -Filter '*.cs')){$argsForCsc+=$source.FullName}
 & $compiler @argsForCsc

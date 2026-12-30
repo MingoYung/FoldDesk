@@ -66,7 +66,7 @@ def read_commands(loop, queue):
     try:
         for line in sys.stdin:
             action = line.strip()
-            if action in ('qr', 'route-qr', 'clear', 'pause', 'resume', 'revoke', 'quit', 'status', 'send-file', 'discovery-on', 'discovery-off'):
+            if action in ('qr', 'route-qr', 'clear', 'pause', 'resume', 'revoke', 'quit', 'status', 'send-file', 'discovery-on', 'discovery-off','reader-on','reader-off'):
                 loop.call_soon_threadsafe(queue.put_nowait, action)
             if action == 'quit':
                 return
@@ -168,6 +168,7 @@ async def run_managed(args, *, service_factory, choose_address, companion_addres
                     service.phase), paired=paired,
                     standby=bool(service.session and service.session.standby.paused),
                     standbyUntil=service.session.standby.display_until_ms if service.session else 0,
+                    readerAllowed=bool(service.reader.enabled),reading=bool(service.session and service.session.standby.lane),
                     fileStage=service.session.outbox.stage if service.session else "",
                     deviceName=identity.data.get('deviceName') or ('已配对手机' if paired else ''),
                     microphone=bool(sink), lan=lan, companionLan=active_companion_lan, wan=wan, error=error,
@@ -238,6 +239,9 @@ async def run_managed(args, *, service_factory, choose_address, companion_addres
                 emit(dict(kind='route', fingerprint=identity.fingerprint, **endpoints))
             elif command == 'clear':
                 service.code = None
+            elif command in ('reader-on','reader-off'):
+                service.reader.change(command=='reader-on')
+                previous=None
             elif command == 'revoke':
                 await service.revoke()
             elif command in ('discovery-on', 'discovery-off'):

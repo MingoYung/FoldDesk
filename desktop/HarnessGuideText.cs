@@ -9,7 +9,7 @@ namespace FoldDesk {
     /// and CLI `guide` command always match the shipped implementation.
     /// </summary>
     public static class HarnessGuideText {
-        public const string Version = "0.6.33";
+        public const string Version = "0.6.34";
         public const string CliFileName = "folddesk-notify.exe";
         public const string DefaultInstallPath = @"C:\Program Files\FoldDesk\folddesk-notify.exe";
 
@@ -31,11 +31,11 @@ namespace FoldDesk {
         public static string BuildGuide(string cliPath) {
             string exe = string.IsNullOrWhiteSpace(cliPath) ? ResolveInstalledCliPath() : cliPath.Trim();
             var sb = new StringBuilder(4608);
-            sb.AppendLine("# Fold Desk 0.6.33 · Harness 手机任务进度通知接入指令");
+            sb.AppendLine("# Fold Desk 0.6.34 · Harness 手机任务进度通知接入指令");
             sb.AppendLine("已注册自动通知的 Codex 和 Antigravity 会报告处理状态。除非用户要求详细进度，请保留自动通知，避免重复发送。");
             sb.AppendLine("自动通知只传应用名和状态。结束表示当前轮次已结束，任务是否达成请在电脑核对。");
             sb.AppendLine();
-            sb.AppendLine("你正在这台 Windows 电脑上执行任务。用户已安装 Fold Desk 0.6.33，并希望你在任务关键节点主动发送纯文本进度通知到用户已配对的手机系统通知栏。");
+            sb.AppendLine("你正在这台 Windows 电脑上执行任务。用户已安装 Fold Desk 0.6.34，并希望你在任务关键节点主动发送纯文本进度通知到用户已配对的手机系统通知栏。");
             sb.AppendLine("无需 MCP、无需额外账号、不访问任何远控凭据、不开放网络端口。本工具仅通过当前登录用户的受保护 Windows 本机命名管道把纯文本交给正在运行的 Fold Desk，由 Fold Desk 通过已配对手机的固定证书加密通道送达。");
             sb.AppendLine();
             sb.AppendLine("## 1. 实际命令位置");

@@ -1,3 +1,4 @@
+import {scoped,slot,slotLabel,slots,replaceProfile} from './form.js';
 import {validateLayout} from './keys.js';
 import {nativeCall} from './live-native.js';
 
@@ -52,7 +53,7 @@ function snapshot(keys, name) {
   const doc = {version:1,id:freshId(),name,time:Date.now(),keys:validateLayout(keys)};
   for (const [k,store] of Object.entries(locations)) {
     let p = null;
-    try {p = JSON.parse(localStorage.getItem(store));} catch {}
+    try {p = JSON.parse(localStorage.getItem(scoped(store)));} catch {}
     doc[k] = point(p) ? p : null;
   }
   return checked(doc);
@@ -78,8 +79,8 @@ function saveNew(doc) {
 }
 function apply(doc, current) {
   const data = checked(doc);
-  const entries = [[previousKey, snapshot(current,'上一次布局')],[keysKey,data.keys]];
-  for (const [prop,key] of Object.entries(locations)) entries.push([key,data[prop]]);
+  const entries = [[scoped(previousKey), snapshot(current,'上一次布局')],[scoped(keysKey),data.keys]];
+  for (const [prop,key] of Object.entries(locations)) entries.push([scoped(key),data[prop]]);
   const undo = entries.map(([key])=>[key,localStorage.getItem(key)]);
   const put = (key,raw) => raw === null ? localStorage.removeItem(key) : localStorage.setItem(key,raw);
   let done = 0;
@@ -183,9 +184,11 @@ export function mountLayouts({current,connected,restored}) {
       return doc;
     };
     const use=button(remote||previous?'恢复':'使用',async()=>{
+      const target=slot(),token=revision;
       const doc=await load();
-      if(!dialog.open) return;
+      if(!dialog.open || token!==revision || target!==slot())return;
       confirm('使用「'+doc.name+'」？', count+' 个按键和横竖屏桌面位置将一起恢复。当前布局会自动保留为「上一次布局」。','应用方案',()=>{
+        if(target!==slot()||token!==revision)throw Error('屏幕已切换，请重新选择');
         apply(doc,current());
         dialog.close();
         restored();
@@ -237,7 +240,7 @@ export function mountLayouts({current,connected,restored}) {
   function local() {
     storageTabs(false);
     for (const doc of readLibrary()) addRow(doc,false);
-    const previous=localStorage.getItem(previousKey);
+    const previous=localStorage.getItem(scoped(previousKey));
     if (previous) addRow(checked(JSON.parse(previous)),false,true);
     if (!rows.childElementCount) empty('保存当前布局后，方案会显示在这里。');
   }
@@ -280,17 +283,38 @@ export function mountLayouts({current,connected,restored}) {
   });
   $('cancel').onclick=()=>{cancel();message();};
   $('yes').onclick=()=>run(async()=>{const job=pending;cancel();if(job)await job();});
+  const picker=$('form'),group=$('displays');
+  const overwrite=source=>run(()=>{
+    const target=slot(),token=revision;
+    if(!target || source===target)return;
+    confirm(source?'复制到'+slotLabel()+'？':'重置'+slotLabel()+'？',
+        (source?'使用'+slotLabel(source)+'的按键、灵敏度和画面偏好。':'恢复默认按键、灵敏度和画面偏好。')+'只修改'+slotLabel()+'，保留其他三套。',
+        source?'确认复制':'重置当前',()=>{
+          if(token!==revision||target!==slot())throw Error('屏幕已切换，请重新选择');
+          localStorage.setItem(scoped(previousKey),JSON.stringify(snapshot(current(),'上一次布局')));
+          replaceProfile(source);
+          dialog.close();
+        },!source);
+  });
+  $('clone').onclick=()=>overwrite(picker.value);
+  $('clear').onclick=()=>overwrite(null);
+  window.addEventListener('folddesk:form-leave',()=>{
+    revision++;if(dialog.open)dialog.close();
+  });
   $('close').onclick=()=>dialog.close();
   dialog.addEventListener('close',()=>{
     revision++;cancel();message();rows.replaceChildren();
     if (origin?.isConnected) origin.focus({preventScroll:true});
   });
   return {
-    keepPrevious:()=>localStorage.setItem(previousKey,JSON.stringify(snapshot(current(),'上一次布局'))),
+    keepPrevious:()=>localStorage.setItem(scoped(previousKey),JSON.stringify(snapshot(current(),'上一次布局'))),
     open(trigger) {
       origin=trigger;
       $('name').value='';
-      $('sub').textContent=current().length+' 个按键 · 横竖屏桌面位置 · 工具栏';
+      $('sub').textContent=(slot()?slotLabel()+' · ':'')+current().length+' 个按键 · '+(slot()?'自动保存':'横竖屏桌面位置 · 工具栏');
+      group.hidden=!slot();
+      picker.replaceChildren();
+      for(const id of slots)if(id!==slot())picker.append(new Option(slotLabel(id),id));
       dialog.showModal();
       try {local();} catch {message('手机方案读取失败，可尝试电脑备份或导入文件',true);}
       $('close').focus();

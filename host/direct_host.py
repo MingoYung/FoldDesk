@@ -19,6 +19,7 @@ from aiohttp import web
 from direct_identity import HostIdentity
 from harness_notice import HarnessNoticeHub
 from standby import StandbyAlerts
+from harness_lane import Access
 from phone_image import PhoneImages
 from phone_video import PhoneVideos
 from layout_backups import LayoutBackups
@@ -152,6 +153,7 @@ class Service:
         self.images = PhoneImages(self)
         self.videos = PhoneVideos(self)
         self.layouts = LayoutBackups(self)
+        self.reader=Access(identity)
 
     def new_code(self):
         if self.identity.data['phone']:
@@ -236,6 +238,7 @@ class Service:
         self.session, self.session_id = session, sid
         if hasattr(session,'standby') and hasattr(session,'_send_json'):
             session.standby.alerts=StandbyAlerts(self.notices,session._send_json)
+            session.standby.attach_reader(self.reader,session._send_json)
         self.watcher = asyncio.create_task(self.watch(session))
         name = self.device_name({'deviceName': request.headers.get('X-FoldDesk-Device', '')})
         if name and name != self.identity.data.get('deviceName'):
@@ -279,6 +282,7 @@ class Service:
         self.session, self.session_id = session, sid
         if hasattr(session,'standby') and hasattr(session,'_send'):
             session.standby.alerts=StandbyAlerts(self.notices,session._send)
+            session.standby.attach_reader(self.reader,session._send)
         self.watcher = asyncio.create_task(self.watch(session))
         try:
             async with asyncio.timeout(22):
@@ -336,6 +340,7 @@ class Service:
     async def revoke(self):
         self.identity.update_fields({'phone': '', 'deviceName': ''})
         self.notices.on_pair_changed('')
+        self.reader.change(False)
         self.code = None
         await self.stop_session()
         self.notify('已撤销手机授权。')

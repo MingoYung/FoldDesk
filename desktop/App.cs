@@ -15,12 +15,16 @@ using QRCoder;
 [assembly:System.Reflection.AssemblyTitle("Fold Desk")]
 [assembly:System.Reflection.AssemblyProduct("Fold Desk")]
 [assembly:System.Reflection.AssemblyDescription("Fold Desk 个人远程桌面")]
-[assembly:System.Reflection.AssemblyVersion("0.6.33.0")]
-[assembly:System.Reflection.AssemblyFileVersion("0.6.33.0")]
+[assembly:System.Reflection.AssemblyVersion("0.6.34.0")]
+[assembly:System.Reflection.AssemblyFileVersion("0.6.34.0")]
 
 namespace FoldDesk {
     internal static class Program {
         [STAThread] static void Main(string[] args) {
+            if(args.Length==1 && args[0]=="--chat-input"){
+                Environment.ExitCode=ChatInput.Run();
+                return;
+            }
             if(args.Length==1 && args[0]=="--send-to-phone"){
                 try { SendWindow.Pick(); } catch { Environment.ExitCode=1; }
                 return;
@@ -97,7 +101,7 @@ namespace FoldDesk {
         string fileStage="";
         string address="", status="starting", error="", deviceName="", lan="", companionLan="", advertisedWan="", discoveryStatus="off";
         long standbyUntil;
-        bool microphone, paired, standby, busy, exiting, initializing, loaded, wantsQr, wantsRouteQr;
+        bool microphone, paired, standby, reading, readerAllowed, busy, exiting, initializing, loaded, wantsQr, wantsRouteQr;
         string qrImage="", invitePin="", inviteCode="", inviteMode="";
         long expiresAt;
         DateTime nextRetry, nextNetwork;
@@ -231,6 +235,11 @@ namespace FoldDesk {
                     break;
                 case "pause": TogglePause(true); break;
                 case "resume": TogglePause(false); break;
+                case "reader":
+                    object enabled;
+                    if(paired && media!=null && data.TryGetValue("enabled",out enabled) && enabled is bool)
+                        media.Send((bool)enabled?"reader-on":"reader-off");
+                    break;
                 case "setAutoStart":
                     if(data.ContainsKey("enabled") && data["enabled"] is bool) Preferences.AutoStart=(bool)data["enabled"];
                     Push(); break;
@@ -347,6 +356,7 @@ namespace FoldDesk {
             if(kind=="state") {
                 fileStage=Str(data,"fileStage");
                 status=Str(data,"status");standby=Flag(data,"standby");
+                readerAllowed=Flag(data,"readerAllowed"); reading=Flag(data,"reading");
                 object deadline;
                 standbyUntil=standby && data.TryGetValue("standbyUntil",out deadline) && deadline is long ? (long)deadline : 0;
                 paired=Flag(data,"paired");deviceName=Str(data,"deviceName");
@@ -387,11 +397,11 @@ namespace FoldDesk {
         }
         void Push() {
             if(exiting) return;
-            string display=status=="connected"?(standby?"后台保持":"已连接"):status=="ready"?"已就绪":status=="paused"?"已暂停":
+            string display=status=="connected"?(reading?"会话模式":standby?"后台保持":"已连接"):status=="ready"?"已就绪":status=="paused"?"已暂停":
                 status=="connecting"?"正在连接":status=="releasing"?"正在释放连接":status=="starting"?"正在准备":"等待网络";
             tray.Text="Fold Desk · "+display; pauseMenu.Text=prefs.Paused?"恢复连接":"暂停连接";
             if(!loaded || !Visible || view==null || view.CoreWebView2==null) return;
-            var state=new {type="state",name=Environment.MachineName,status=status,standby=standby,standbyUntil=standbyUntil,paired=paired,deviceName=deviceName,
+            var state=new {type="state",name=Environment.MachineName,status=status,standby=standby,standbyUntil=standbyUntil,readerAllowed=readerAllowed,reading=reading,paired=paired,deviceName=deviceName,
                  fileStage=fileStage,maximized=WindowState==FormWindowState.Maximized,nativeDrag=NativeDrag,
                  autoStart=Preferences.EnabledAtLogin(),lan=lan,companionLan=companionLan,wan=prefs.Wan??"",publicEndpoint=advertisedWan,
                  discoveryEnabled=prefs.Discovery,discoveryStatus=discoveryStatus,

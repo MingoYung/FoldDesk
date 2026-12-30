@@ -13,8 +13,8 @@ using System.Web.Script.Serialization;
 [assembly: AssemblyTitle("Fold Desk Harness Notify CLI")]
 [assembly: AssemblyProduct("Fold Desk")]
 [assembly: AssemblyDescription("Fold Desk 本机 Harness 任务进度通知命令行工具")]
-[assembly: AssemblyVersion("0.6.33.0")]
-[assembly: AssemblyFileVersion("0.6.33.0")]
+[assembly: AssemblyVersion("0.6.34.0")]
+[assembly: AssemblyFileVersion("0.6.34.0")]
 
 namespace FoldDesk {
     internal static class HarnessNotifyCli {
