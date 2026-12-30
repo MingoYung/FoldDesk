@@ -1,0 +1,811 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <title>FoldDesk · 远程桌面</title>
+  <link rel="icon" href="./launcher.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./desk.css">
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" id="fd-symbols" width="0" height="0" aria-hidden="true" focusable="false">
+  <symbol id="fd-i-add" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v14M3 10h14"/></symbol>
+  <symbol id="fd-i-alert" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.2l7.3 12.8H2.7z"/><path d="M10 8.2v3.6M10 14.2v.01"/></symbol>
+  <symbol id="fd-i-arrows" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v14M3 10h14M7.5 5.5L10 3l2.5 2.5M7.5 14.5L10 17l2.5-2.5M5.5 7.5L3 10l2.5 2.5M14.5 7.5L17 10l-2.5 2.5"/></symbol>
+  <symbol id="fd-i-batch" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6V3h3M14 3h3v3M17 14v3h-3M6 17H3v-3M7 7h6v6H7Z"/></symbol>
+  <symbol id="fd-i-bell" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8.5a5 5 0 0 1 10 0c0 4 1.5 5.5 1.5 5.5h-13S5 12.5 5 8.5z"/><path d="M8.5 16.5a1.5 1.5 0 0 0 3 0"/></symbol>
+  <symbol id="fd-i-check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></symbol>
+  <symbol id="fd-i-chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8l4 4 4-4"/></symbol>
+  <symbol id="fd-i-chevr" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.5l4.5 4.5L8 14.5"/></symbol>
+  <symbol id="fd-i-clip" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 9.5l-5 5a3 3 0 0 1-4.2-4.2l6-6a2 2 0 0 1 2.8 2.8l-6 6a1 1 0 0 1-1.4-1.4l5-5"/></symbol>
+  <symbol id="fd-i-cmd" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="15" height="11" rx="2.5"/><path d="M6 10h3M7.5 8.5v3M12 9h2.5M12 11h2.5"/></symbol>
+  <symbol id="fd-i-copy" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M13 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/></symbol>
+  <symbol id="fd-i-devices" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="11" height="8" rx="1.5"/><rect x="12.5" y="8" width="5" height="9" rx="1.5"/><path d="M5 15h5"/></symbol>
+  <symbol id="fd-i-dock" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8l4-4 4 4M6 12l4 4 4-4"/></symbol>
+  <symbol id="fd-i-down" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v14M4 11l6 6 6-6"/></symbol>
+  <symbol id="fd-i-eye" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 10C4.2 6.8 6.9 5 10 5s5.8 1.8 7.5 5c-1.7 3.2-4.4 5-7.5 5s-5.8-1.8-7.5-5Z"/><circle cx="10" cy="10" r="2.2"/></symbol>
+  <symbol id="fd-i-fit" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V3h4m6 0h4v4m0 6v4h-4m-6 0H3v-4M6 7h8v6H6z"/></symbol>
+  <symbol id="fd-i-fold" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3.5H6A2.5 2.5 0 0 0 3.5 6v8A2.5 2.5 0 0 0 6 16.5h3M11 3.5h3A2.5 2.5 0 0 1 16.5 6v8a2.5 2.5 0 0 1-2.5 2.5h-3M10 7v6"/></symbol>
+  <symbol id="fd-i-gear" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="2.6"/><path d="M10 2.5v2.2M10 15.3v2.2M2.5 10h2.2M15.3 10h2.2M4.7 4.7l1.5 1.5M13.8 13.8l1.5 1.5M4.7 15.3l1.5-1.5M13.8 6.2l1.5-1.5"/></symbol>
+  <symbol id="fd-i-globe" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="M3 10h14M10 3c2.3 2 2.3 12 0 14M10 3c-2.3 2-2.3 12 0 14"/></symbol>
+  <symbol id="fd-i-grip" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h.1m4.9 0h.1m4.9 0h.1M5 12h.1m4.9 0h.1m4.9 0h.1"/></symbol>
+  <symbol id="fd-i-image" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="15" height="13" rx="2"/><circle cx="7" cy="8" r="1.5"/><path d="M3 15l4.5-4.5 3 3 2-2 4.5 4"/></symbol>
+  <symbol id="fd-i-info" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="M10 9v4.5M10 6.6v.01"/></symbol>
+  <symbol id="fd-i-joy" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><circle cx="10" cy="10" r="2.6"/></symbol>
+  <symbol id="fd-i-kbd" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="16" height="10" rx="2"/><path d="M5 8.2h.01M8 8.2h.01M11 8.2h.01M14 8.2h.01M6 11.8h8"/></symbol>
+  <symbol id="fd-i-lan" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7.5" y="2.5" width="5" height="4" rx="1"/><rect x="2.5" y="13.5" width="5" height="4" rx="1"/><rect x="12.5" y="13.5" width="5" height="4" rx="1"/><path d="M10 6.5V10M5 13.5V10h10v3.5"/></symbol>
+  <symbol id="fd-i-landscape" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="15" height="8" rx="2"/><path d="M15 9v2"/></symbol>
+  <symbol id="fd-i-layout" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="6" height="6" rx="1.8"/><rect x="11" y="3" width="6" height="6" rx="1.8"/><rect x="3" y="11" width="6" height="6" rx="1.8"/><path d="M14 11.2v5.6M11.2 14h5.6"/></symbol>
+  <symbol id="fd-i-left" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10H3m6-6-6 6 6 6"/></symbol>
+  <symbol id="fd-i-list" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h12M4 10h12M4 15h9"/></symbol>
+  <symbol id="fd-i-lock" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="9" width="11" height="8" rx="2"/><path d="M7 9V7a3 3 0 0 1 6 0v2"/></symbol>
+  <symbol id="fd-i-max" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="10" height="10" rx="1.2"/></symbol>
+  <symbol id="fd-i-mic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="6" height="10" rx="3"/><path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v2.5"/></symbol>
+  <symbol id="fd-i-micoff" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="6" height="10" rx="3"/><path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v2.5M3 3l14 14"/></symbol>
+  <symbol id="fd-i-min" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10h10"/></symbol>
+  <symbol id="fd-i-monitor" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="15" height="10" rx="1.6"/><path d="M7 17h6M10 13.5V17"/></symbol>
+  <symbol id="fd-i-more" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10h.01M10 10h.01M15 10h.01"/></symbol>
+  <symbol id="fd-i-mouse" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2a6 6 0 0 1 6 6v4a6 6 0 0 1-12 0V8a6 6 0 0 1 6-6ZM10 6v2M4 10h12"/></symbol>
+  <symbol id="fd-i-mouse-left" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2a6 6 0 0 1 6 6v4a6 6 0 0 1-12 0V8a6 6 0 0 1 6-6ZM10 6v2M4 10h12"/><path d="M10 2v8"/><path d="M5 9v-2.5l4-3.5v6Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="fd-i-mouse-right" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2a6 6 0 0 1 6 6v4a6 6 0 0 1-12 0V8a6 6 0 0 1 6-6ZM10 6v2M4 10h12"/><path d="M10 2v8"/><path transform="translate(20 0) scale(-1 1)" d="M5 9v-2.5l4-3.5v6Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="fd-i-phone" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="2.5" width="9" height="15" rx="2"/><path d="M9 15h2"/></symbol>
+  <symbol id="fd-i-pointer" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.5l10 6-4.3 1.2L8.6 15z"/></symbol>
+  <symbol id="fd-i-portrait" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="8" height="15" rx="2"/><path d="M9 15h2"/></symbol>
+  <symbol id="fd-i-power" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v6.5"/><path d="M6.1 5.7a6 6 0 1 0 7.8 0"/></symbol>
+  <symbol id="fd-i-qr" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="12" y="3" width="5" height="5" rx="1"/><rect x="3" y="12" width="5" height="5" rx="1"/><path d="M12 12h2v2M17 12v5h-5M12 16v1"/></symbol>
+  <symbol id="fd-i-rates" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V4M3 7l3-3 3 3M14 4v12M11 13l3 3 3-3"/></symbol>
+  <symbol id="fd-i-record" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7.4"/><circle cx="10" cy="10" r="2.6" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="fd-i-refresh" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10a6 6 0 1 1-1.8-4.3M16 3.5V7h-3.5"/></symbol>
+  <symbol id="fd-i-restore" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9v9H4zM7 7V4h9v9h-3"/></symbol>
+  <symbol id="fd-i-ribs" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h6M6 8h8M6 12h8M7 16h6"/></symbol>
+  <symbol id="fd-i-right" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h14m-6-6 6 6-6 6"/></symbol>
+  <symbol id="fd-i-send" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 16V4.5M5 9.5l5-5 5 5"/></symbol>
+  <symbol id="fd-i-shield" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.8l6 2.4v4.3c0 3.7-2.6 6.4-6 7.7-3.4-1.3-6-4-6-7.7V5.2z"/><path d="M7.4 10l1.9 1.9 3.4-3.6"/></symbol>
+  <symbol id="fd-i-speed" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15a7.5 7.5 0 1 1 14 0M10 12l4-5M10 12v.2"/></symbol>
+  <symbol id="fd-i-stop" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="12" height="12" rx="2" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="fd-i-up" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17V3M4 9l6-6 6 6"/></symbol>
+  <symbol id="fd-i-upload" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13V3.5M6 7.5l4-4 4 4M3.5 13v2.5a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V13"/></symbol>
+  <symbol id="fd-i-video" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="15" height="12" rx="2"/><path d="m8 7 5 3-5 3z"/></symbol>
+  <symbol id="fd-i-wheel" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="8" height="15" rx="4"/><path d="M10 6v3"/></symbol>
+  <symbol id="fd-i-wifi" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7.8a12 12 0 0 1 16 0M5 11a7.5 7.5 0 0 1 10 0M8.4 14a2.7 2.7 0 0 1 3.2 0M10 16h.01"/></symbol>
+  <symbol id="fd-i-x" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></symbol>
+</svg>
+  <div
+    id="app"
+    class="app"
+    data-status="idle"
+    data-orientation="portrait"
+    data-editing="false"
+    data-batch="false"
+    data-keys-hidden="false"
+    data-dragging="false"
+    data-has-selection="false"
+  >
+    <!-- 顶部极简控制条 -->
+    <header class="topbar" aria-label="连接与画面控制">
+      <div class="topbar-left">
+        <div class="status-pill" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="status-label fdl-edit-label" aria-hidden="true">编辑</span>
+          <span class="status-label fdl-keep-label">后台保持</span>
+          <span id="status-label" class="status-label">待连接</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="segmented" role="group" aria-label="画面方向">
+          <button id="orient-portrait" type="button" class="seg-btn" data-orient="portrait" aria-pressed="false" aria-label="切换竖屏">
+            <span class="seg-label-full">竖屏</span>
+            <span class="seg-label-short" aria-hidden="true">竖</span>
+          </button>
+          <button id="orient-landscape" type="button" class="seg-btn" data-orient="landscape" aria-pressed="false" aria-label="切换横屏">
+            <span class="seg-label-full">横屏</span>
+            <span class="seg-label-short" aria-hidden="true">横</span>
+          </button>
+        </div>
+
+        <!-- 使用态按钮 -->
+        <button id="toggle-keys-btn" type="button" class="pill-btn pill-ghost use-only" aria-pressed="false" aria-label="隐藏画面按键">
+          <svg class="btn-icon fd-icon" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-eye"></use></svg>
+          <span id="toggle-keys-label" class="btn-text">隐藏</span>
+        </button>
+
+        <button id="edit-mode-btn" type="button" class="pill-btn pill-surface use-only" aria-pressed="false" aria-label="进入按键二维布局编辑">
+          <svg class="btn-icon fd-icon" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-layout"></use></svg>
+          <span class="btn-text">布局</span>
+        </button>
+
+        <button id="conn-btn" type="button" class="pill-btn pill-primary btn-conn">连接</button>
+
+        <!-- 编辑态按钮 -->
+        <button id="quick-add-btn" type="button" class="pill-btn pill-surface edit-only" hidden aria-label="添加新按键到画面">
+          <svg class="btn-icon fd-icon" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-add"></use></svg>
+          <span class="btn-text">添加</span>
+        </button>
+
+        <button id="batch-adjust-btn" type="button" class="pill-btn pill-surface edit-only" hidden aria-label="统一调整当前画面全部按键的大小、不透明度与位置">
+          <svg class="btn-icon fd-icon" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-batch"></use></svg>
+          <span class="btn-text batch-label-full">统一调整</span>
+          <span class="btn-text batch-label-short" aria-hidden="true">统一</span>
+        </button>
+
+        <button id="keys-list-btn" type="button" class="pill-btn pill-ghost edit-only" hidden aria-label="管理全部按键清单">
+          <svg class="btn-icon fd-icon" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-list"></use></svg>
+          <span class="btn-text">清单</span>
+        </button>
+
+        <button id="edit-done-btn" type="button" class="pill-btn pill-primary edit-only" hidden aria-label="完成按键布局编辑">
+          <span class="btn-text">完成</span>
+        </button>
+
+        <button id="batch-exit-btn" type="button" class="pill-btn pill-ghost batch-only" hidden aria-label="放弃统一调整并退出布局编辑">
+          <span class="btn-text">退出</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 全屏远程桌面舞台与二维浮层 -->
+    <main class="stage" aria-label="远程桌面画面与悬浮按键">
+      <!-- noVNC 唯一挂载点（严禁写入其他子节点） -->
+      <div id="screen" class="screen-mount"></div>
+
+      <!-- 离线试键模拟画布底纹与实时回显 HUD（透传，不阻挡触控） -->
+      <div id="preview-backdrop" class="preview-backdrop" aria-hidden="true">
+        <div class="preview-ambient"></div>
+        <div class="preview-grid"></div>
+        <div class="preview-frame-mark"></div>
+      </div>
+
+      <div id="preview-hud" class="preview-hud" aria-live="polite" aria-atomic="true" hidden>
+        <div id="preview-hud-pill" class="preview-hud-pill">
+          <span class="preview-hud-tag">试键回显</span>
+          <span id="preview-readout" class="preview-readout">点一个常用键，在这里核对组合键。</span>
+        </div>
+      </div>
+
+      <!-- 布局态辅助参考栅格（透传） -->
+      <div class="edit-grid-layer" aria-hidden="true">
+        <div class="edit-center-x"></div>
+        <div class="edit-center-y"></div>
+        <div class="edit-frame-corners"></div>
+      </div>
+
+      <!-- 二维吸附对齐辅助线、等间距标尺与实时参数提示（透传） -->
+      <div id="snap-guides" class="snap-guides" aria-hidden="true">
+        <div id="guide-x" class="snap-guide is-vertical" hidden></div>
+        <div id="guide-y" class="snap-guide is-horizontal" hidden></div>
+        <div id="snap-spacing-layer" class="snap-spacing-layer" hidden></div>
+        <div id="snap-readout" class="snap-readout" hidden></div>
+      </div>
+
+      <!-- 统一调整：整组边界框与边缘限位反馈层（透传） -->
+      <div id="batch-hull-layer" class="batch-hull-layer" aria-hidden="true" hidden>
+        <div id="batch-edge-top" class="batch-edge-glow is-top" hidden></div>
+        <div id="batch-edge-bottom" class="batch-edge-glow is-bottom" hidden></div>
+        <div id="batch-edge-left" class="batch-edge-glow is-left" hidden></div>
+        <div id="batch-edge-right" class="batch-edge-glow is-right" hidden></div>
+        <div id="batch-hull" class="batch-hull" hidden>
+          <span class="batch-hull-corner is-tl"></span>
+          <span class="batch-hull-corner is-tr"></span>
+          <span class="batch-hull-corner is-bl"></span>
+          <span class="batch-hull-corner is-br"></span>
+          <span id="batch-hull-tag" class="batch-hull-tag">整组拖动平移</span>
+        </div>
+      </div>
+
+      <!-- 二维自由摆放浮层：使用态 pointer-events:none，仅按键本体响应触控 -->
+      <div id="key-overlay" class="key-overlay" role="region" aria-label="画面悬浮按键"></div>
+
+      <!-- 画面无按键时的轻提示 -->
+      <div id="empty-stage-hint" class="empty-stage-hint" hidden>
+        <div class="empty-stage-card">
+          <p class="empty-stage-title">画面上还没有悬浮按键</p>
+          <p class="empty-stage-desc">可添加按键、鼠标、键盘、图片视频或录屏，拖到顺手的位置</p>
+          <div class="empty-stage-actions">
+            <button id="empty-add-btn" type="button" class="pill-btn pill-primary">添加按键</button>
+            <button id="empty-reset-btn" type="button" class="pill-btn pill-surface">恢复默认</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 联网加载 / 久候 / 失败 / 待连接遮罩卡片（已连接 / 离线试键 / 编辑态时自动隐藏） -->
+      <div id="stage-overlay" class="stage-overlay" data-wait-level="normal" hidden>
+        <div class="state-card" role="region" aria-labelledby="overlay-title">
+          <div class="state-kicker-row">
+            <span class="state-brand-badge">
+              <span class="state-brand-dot" aria-hidden="true"></span>
+              <span>Fold Desk</span>
+            </span>
+            <span id="overlay-elapsed" class="state-elapsed" hidden>已等待 0 秒</span>
+          </div>
+          <div class="state-emblem" aria-hidden="true">
+            <span class="state-emblem-orbit"></span>
+            <span class="state-emblem-ring"></span>
+            <svg class="state-emblem-glyph fd-icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-devices"></use></svg>
+            <span class="state-emblem-dot"></span>
+          </div>
+          <h1 id="overlay-title" class="state-title">待连接</h1>
+          <p id="overlay-message" class="state-message" aria-live="polite" aria-atomic="true">点击下方按钮连接远程桌面</p>
+          <div id="overlay-error-box" class="state-callout is-error" role="alert" hidden></div>
+          <div id="overlay-wait-panel" class="state-wait-panel" hidden>
+            <div class="state-wait-head">
+              <span class="state-wait-dot" aria-hidden="true"></span>
+              <span id="overlay-wait-title" class="state-wait-title">等待响应时间较长</span>
+            </div>
+            <ul class="state-wait-list">
+              <li>确认电脑端 Fold Desk 正在运行，且 Windows 未处于锁屏或休眠</li>
+              <li>确认手机未开启拦截直连的 VPN，或核对局域网 / 外网入口</li>
+              <li>跨网直连协商通常需 10–30 秒，可继续等待或重新发起连接</li>
+            </ul>
+          </div>
+          <div id="overlay-actions" class="state-actions">
+            <button id="overlay-primary-btn" type="button" class="pill-btn pill-primary">连接电脑</button>
+            <button id="overlay-secondary-btn" type="button" class="pill-btn pill-surface" hidden>断开连接</button>
+          </div>
+          <button id="overlay-layout-btn" type="button" class="text-action-btn">先在画面上调整按键布局</button>
+        </div>
+      </div>
+
+      <!-- 编辑态：未选中按键时的可拖动浮动工具栏（拖走可露出底部按键，自动限位并持久化位置） -->
+      <div id="edit-dock-pill" class="edit-dock-pill" data-dock-placed="false" data-dock-dragging="false" hidden aria-label="布局编辑快捷操作，可拖动位置">
+        <div class="edit-dock-head">
+          <span id="edit-dock-grip" class="edit-dock-grip" title="拖动此工具栏位置（双击归位）" aria-hidden="true">
+            <svg class="fd-icon" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-grip"></use></svg>
+          </span>
+          <span id="edit-hint-text" class="edit-dock-hint">拖动任意键摆放 · 可拖走此栏</span>
+          <button id="dock-recenter-btn" type="button" class="dock-recenter-btn" hidden aria-label="恢复布局工具栏默认底部位置" title="恢复底部默认位置">归位</button>
+        </div>
+        <div class="edit-dock-buttons">
+          <button id="dock-add-btn" type="button" class="pill-btn pill-primary pill-compact">+ 添加</button>
+          <button id="dock-batch-btn" type="button" class="pill-btn pill-surface pill-compact">统一调整</button>
+          <button id="dock-layouts" type="button" class="pill-btn pill-surface pill-compact" aria-label="保存和恢复布局方案">方案</button>
+          <button id="dock-reset-btn" type="button" class="pill-btn pill-ghost pill-compact">恢复默认</button>
+        </div>
+      </div>
+
+      <!-- 编辑态：选中单个按键时的实时微调控制台（自动停靠在按键对侧，拖动时自动淡出让路） -->
+      <section
+        id="edit-inspector"
+        class="edit-inspector"
+        data-dock="bottom"
+        hidden
+        aria-label="当前按键属性实时调节"
+      >
+        <div class="inspector-header">
+          <div class="inspector-identity">
+            <span id="inspector-name" class="inspector-name">复制</span>
+            <span id="inspector-chord" class="inspector-chord">Ctrl + C</span>
+          </div>
+          <div class="inspector-actions">
+            <button id="insp-edit-btn" type="button" class="insp-action-btn" aria-label="修改按键名称与绑定">改键</button>
+            <button id="insp-dup-btn" type="button" class="insp-action-btn" aria-label="复制当前按键">复制</button>
+            <button id="insp-del-btn" type="button" class="insp-action-btn is-danger" aria-label="删除当前按键">删除</button>
+            <button id="insp-close-btn" type="button" class="insp-icon-btn" aria-label="取消选中">
+              <svg class="fd-icon" width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-x"></use></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="inspector-sliders">
+          <div class="slider-control">
+            <div class="slider-head">
+              <label for="size-slider" class="slider-label">大小</label>
+              <span id="size-value" class="slider-value">72 px</span>
+            </div>
+            <div class="slider-track-wrap">
+              <input id="size-slider" class="studio-slider" type="range" min="24" max="180" step="1" value="72" aria-label="按键大小（24 至 180 像素）">
+            </div>
+            <div class="slider-endpoints" aria-hidden="true">
+              <span>24 px</span>
+              <span>180 px</span>
+            </div>
+          </div>
+
+          <div class="slider-control">
+            <div class="slider-head">
+              <label for="opacity-slider" class="slider-label">不透明度</label>
+              <div class="slider-value-group">
+                <button id="opacity-restore-btn" type="button" class="micro-restore-btn" hidden>恢复可见</button>
+                <span id="opacity-value" class="slider-value">86%</span>
+              </div>
+            </div>
+            <div class="slider-track-wrap">
+              <input id="opacity-slider" class="studio-slider" type="range" min="0" max="100" step="1" value="86" aria-label="按键不透明度（0% 不可见至 100% 完全可见）">
+            </div>
+            <div class="slider-endpoints" aria-hidden="true">
+              <span>0% 不可见</span>
+              <span>100% 可见</span>
+            </div>
+          </div>
+
+          <div id="sensitivity-control" class="slider-control slider-control-wide" hidden>
+            <div class="slider-head">
+              <label for="sensitivity-slider" class="slider-label">鼠标灵敏度</label>
+              <div class="slider-value-group">
+                <button id="sensitivity-reset-btn" type="button" class="micro-restore-btn" hidden>默认</button>
+                <span id="sensitivity-value" class="slider-value">0.55×</span>
+              </div>
+            </div>
+            <div class="slider-track-wrap">
+              <input id="sensitivity-slider" class="studio-slider" type="range" min="20" max="200" step="5" value="55" aria-label="鼠标移动、摇杆和拖动灵敏度（0.2 倍至 2.0 倍）">
+            </div>
+            <div class="slider-endpoints" aria-hidden="true">
+              <span>0.2× 精细</span>
+              <span>2.0× 疾速</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 统一调整控制台（覆盖当前画面全部可见操作按键；未改位置时自动键维持自动布局，整组平移时共同限位写入位置） -->
+      <section
+        id="batch-panel"
+        class="batch-panel"
+        data-dock="bottom"
+        hidden
+        aria-label="画面按键统一调整控制台"
+      >
+        <div class="batch-header">
+          <div class="batch-identity">
+            <span class="batch-title">统一调整</span>
+            <span id="batch-count-badge" class="batch-badge" data-tone="sapphire">0 键</span>
+            <span id="batch-state-badge" class="batch-badge" data-tone="neutral">预览中</span>
+          </div>
+          <div class="batch-header-tools">
+            <button id="batch-dock-flip-btn" type="button" class="insp-icon-btn" aria-label="切换控制台停靠位置" title="移至顶部/底部">
+              <svg class="fd-icon" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-dock"></use></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="batch-sliders">
+          <div class="slider-control">
+            <div class="slider-head">
+              <div class="batch-label-group">
+                <label for="batch-size-slider" class="slider-label">统一大小</label>
+                <span id="batch-size-tag" class="batch-mixed-tag" data-tone="neutral" hidden>异尺寸</span>
+              </div>
+              <div class="slider-value-group">
+                <button id="batch-size-reset-btn" type="button" class="micro-restore-btn" hidden>还原</button>
+                <span id="batch-size-value" class="slider-value">72 px</span>
+              </div>
+            </div>
+            <div class="slider-track-wrap">
+              <input
+                id="batch-size-slider"
+                class="studio-slider batch-slider"
+                type="range"
+                min="24"
+                max="180"
+                step="1"
+                value="72"
+                data-untouched="true"
+                aria-label="统一调整画面全部按键大小（24 至 180 像素）"
+              >
+            </div>
+            <div class="slider-endpoints">
+              <span>24 px</span>
+              <span id="batch-size-cap-end">180 px</span>
+            </div>
+            <p id="batch-size-note" class="batch-field-note" role="status" aria-live="polite" hidden></p>
+          </div>
+
+          <div class="slider-control">
+            <div class="slider-head">
+              <div class="batch-label-group">
+                <label for="batch-opacity-slider" class="slider-label">统一不透明度</label>
+                <span id="batch-opacity-tag" class="batch-mixed-tag" data-tone="neutral" hidden>异透明度</span>
+              </div>
+              <div class="slider-value-group">
+                <button id="batch-opacity-visible-btn" type="button" class="micro-restore-btn" hidden>恢复可见</button>
+                <button id="batch-opacity-reset-btn" type="button" class="micro-restore-btn" hidden>还原</button>
+                <span id="batch-opacity-value" class="slider-value">86%</span>
+              </div>
+            </div>
+            <div class="slider-track-wrap">
+              <input
+                id="batch-opacity-slider"
+                class="studio-slider batch-slider"
+                type="range"
+                min="0"
+                max="100"
+                step="1"
+                value="86"
+                data-untouched="true"
+                aria-label="统一调整画面全部按键不透明度（0% 不可见至 100% 完全可见）"
+              >
+            </div>
+            <div class="slider-endpoints" aria-hidden="true">
+              <span>0% 不可见</span>
+              <span>100% 可见</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="batch-move-row">
+          <div class="batch-move-copy">
+            <span id="batch-move-status" class="batch-move-status">在画面上直接拖动可平移整组</span>
+            <button id="batch-move-reset-btn" type="button" class="micro-restore-btn" hidden>还原位置</button>
+          </div>
+          <div class="batch-nudge-pad" role="group" aria-label="微调整组位置">
+            <button type="button" class="batch-nudge-btn" data-nudge-x="-8" data-nudge-y="0" aria-label="整组左移"><svg class="fd-icon" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-left"></use></svg></button>
+            <button type="button" class="batch-nudge-btn" data-nudge-x="0" data-nudge-y="-8" aria-label="整组上移"><svg class="fd-icon" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-up"></use></svg></button>
+            <button type="button" class="batch-nudge-btn" data-nudge-x="0" data-nudge-y="8" aria-label="整组下移"><svg class="fd-icon" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-down"></use></svg></button>
+            <button type="button" class="batch-nudge-btn" data-nudge-x="8" data-nudge-y="0" aria-label="整组右移"><svg class="fd-icon" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-right"></use></svg></button>
+          </div>
+        </div>
+
+        <div class="batch-footer">
+          <button id="batch-cancel-btn" type="button" class="pill-btn pill-surface pill-compact">取消</button>
+          <button id="batch-confirm-btn" type="button" class="pill-btn pill-primary pill-compact">确认保存</button>
+        </div>
+      </section>
+
+      <!-- 非阻塞轻提示 -->
+      <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    </main>
+
+    <div id="sr-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+  </div>
+
+  <!-- 凭据验证弹窗 -->
+  <dialog id="credential-dialog" class="modal" aria-labelledby="cred-title" aria-describedby="cred-desc">
+    <form id="credential-form" class="modal-form" method="dialog" autocomplete="off" novalidate>
+      <div class="modal-header">
+        <h2 id="cred-title" class="modal-title">输入连接凭据</h2>
+      </div>
+      <div class="modal-body">
+        <p id="cred-desc" class="modal-desc">输入远程桌面所需的验证信息</p>
+        <div id="cred-fields" class="field-stack"></div>
+        <p id="cred-error" class="form-error" role="alert" hidden></p>
+      </div>
+      <div class="modal-footer">
+        <button id="cred-cancel-btn" type="button" class="pill-btn pill-surface">取消并断开</button>
+        <button id="cred-submit-btn" type="submit" class="pill-btn pill-primary">验证并连接</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 添加 / 修改按键弹窗（屏幕动作 / 单键与 1~4 组合键 / 方向键 / 鼠标键） -->
+  <dialog id="key-dialog" class="modal modal-studio" aria-labelledby="key-dialog-title">
+    <form id="key-form" class="modal-form" method="dialog" autocomplete="off" novalidate>
+      <div class="modal-header modal-header-split">
+        <h2 id="key-dialog-title" class="modal-title">添加画面按键</h2>
+        <button id="key-close-x" type="button" class="insp-icon-btn" aria-label="关闭窗口">
+          <svg class="fd-icon" width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-x"></use></svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <!-- 控件类型切换 -->
+        <div class="mode-tabs" role="tablist" aria-label="按键类型">
+          <button id="tab-action" type="button" class="mode-tab" role="tab" data-tab="action" aria-selected="false">
+            <span>屏幕动作</span>
+            <span id="tab-action-dot" class="mode-tab-dot" aria-hidden="true" hidden></span>
+          </button>
+          <button id="tab-keyboard" type="button" class="mode-tab" role="tab" data-tab="keyboard" aria-selected="true">单键/组合</button>
+          <button id="tab-direction" type="button" class="mode-tab" role="tab" data-tab="direction" aria-selected="false">方向</button>
+          <button id="tab-mouse" type="button" class="mode-tab" role="tab" data-tab="mouse" aria-selected="false">鼠标键</button>
+        </div>
+
+        <!-- 面板 0：独立可放置屏幕动作（鼠标移动触摸板 / 中文键盘） -->
+        <div id="panel-action" class="tab-panel" role="tabpanel" aria-labelledby="tab-action" hidden>
+          <p class="panel-lead">添加后可拖动对齐，点按调整大小和不透明度。</p>
+
+          <div id="action-add-block" class="action-card-stack">
+            <article class="action-card is-touchpad">
+              <div class="action-preview-tile is-touchpad" aria-hidden="true">
+                <svg class="action-preview-svg fd-icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-joy"></use></svg>
+              </div>
+              <div class="action-card-body">
+                <div class="action-card-head">
+                  <strong class="action-card-title">鼠标移动</strong>
+                  <span id="action-touchpad-status" class="action-status-pill" data-placed="false">未加入</span>
+                </div>
+                <p class="action-card-desc">圆形模拟摇杆：中央小鼠标向四周拉动持续相对移动光标，拉得越远越快，松手自动归位停止；不自动左键，可与左/右键两指拖拽。</p>
+                <div class="action-card-foot">
+                  <button id="add-touchpad-btn" type="button" class="pill-btn pill-primary pill-compact">放到画面上</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="action-card is-keyboard">
+              <div class="action-preview-tile is-keyboard" aria-hidden="true">
+                <svg class="action-preview-svg fd-icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-kbd"></use></svg>
+              </div>
+              <div class="action-card-body">
+                <div class="action-card-head">
+                  <strong class="action-card-title">键盘</strong>
+                  <span id="action-keyboard-status" class="action-status-pill" data-placed="false">未加入</span>
+                </div>
+                <p class="action-card-desc">仅在点按时唤出手机中文输入法与快捷组合键，不再占用固定顶栏，可按习惯放在任意位置。</p>
+                <div class="action-card-foot">
+                  <button id="add-keyboard-btn" type="button" class="pill-btn pill-primary pill-compact">放到画面上</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="action-card is-image">
+              <div class="action-preview-tile is-image" aria-hidden="true">
+                <svg id="image-glyph" class="action-preview-svg fd-icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-image"></use></svg>
+              </div>
+              <div class="action-card-body">
+                <div class="action-card-head"><strong class="action-card-title">图片视频</strong>
+                  <span id="action-image-status" class="action-status-pill" data-placed="false">未加入</span></div>
+                <p class="action-card-desc">将图片粘贴到电脑，或把视频原样保存到电脑。</p>
+                <div class="action-card-foot"><button id="add-image-btn" type="button" class="pill-btn pill-primary pill-compact">放到画面上</button></div>
+              </div>
+            </article>
+
+            <article class="action-card is-record">
+              <div class="action-preview-tile is-record" aria-hidden="true">
+                <svg id="record-glyph" class="action-preview-svg fd-icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                  <use class="record-start" href="#fd-i-record"></use>
+                  <use class="record-stop" href="#fd-i-stop"></use>
+                  <g class="record-wait"><circle cx="10" cy="10" r="7.5" opacity=".22"/><path d="M10 2.5a7.5 7.5 0 0 1 7.5 7.5"/></g>
+                </svg>
+              </div>
+              <div class="action-card-body">
+                <div class="action-card-head"><strong class="action-card-title">录屏</strong>
+                  <span id="action-record-status" class="action-status-pill" data-placed="false">未加入</span></div>
+                <p class="action-card-desc">只录电脑画面。再点一次停止，静音保存到手机。</p>
+                <div class="action-card-foot"><button id="add-record-btn" type="button" class="pill-btn pill-primary pill-compact">放到画面上</button></div>
+              </div>
+            </article>
+
+            <div id="action-pair-block" class="quick-pack-card action-pair-card">
+              <div class="quick-pack-info">
+                <strong class="quick-pack-title">鼠标移动与键盘</strong>
+                <span class="quick-pack-desc">一次加入两个独立控件，放置后各自拖放、缩放与调透明度</span>
+              </div>
+              <button id="add-action-pair-btn" type="button" class="pill-btn pill-surface pill-compact">一起放入</button>
+            </div>
+          </div>
+
+          <div id="action-edit-block" class="field-stack" hidden>
+            <div class="field-group">
+              <label for="action-name-input" class="field-label">动作名称</label>
+              <input
+                id="action-name-input"
+                class="text-input"
+                type="text"
+                maxlength="24"
+                autocomplete="off"
+                placeholder="鼠标移动、键盘、图片视频、录屏"
+              >
+            </div>
+
+            <div class="field-group">
+              <span class="field-sublabel">选择屏幕动作类型（单选）</span>
+              <div class="mouse-choice-row">
+                <button type="button" class="choice-tile action-tile" data-action-id="MouseMove" aria-pressed="true">
+                  <svg class="action-choice-svg is-touchpad fd-icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-pointer"></use></svg>
+                  <span class="choice-meta">鼠标移动</span>
+                </button>
+                <button type="button" class="choice-tile action-tile" data-action-id="VirtualKeyboard" aria-pressed="false">
+                  <svg class="action-choice-svg is-keyboard fd-icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-kbd"></use></svg>
+                  <span class="choice-meta">键盘</span>
+                </button>
+                <button type="button" class="choice-tile action-tile" data-action-id="PhoneImage" aria-pressed="false">
+                  <svg class="action-choice-svg fd-icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-image"></use></svg><span class="choice-meta">图片视频</span>
+                </button>
+                <button type="button" class="choice-tile action-tile" data-action-id="DesktopRecord" aria-pressed="false">
+                  <svg class="action-choice-svg fd-icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-record"></use></svg><span class="choice-meta">录屏</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 面板 1：单键 / 1~4 键组合 -->
+        <div id="panel-keyboard" class="tab-panel" role="tabpanel" aria-labelledby="tab-keyboard">
+          <div class="field-group">
+            <label for="key-name-input" class="field-label">按键名称</label>
+            <input
+              id="key-name-input"
+              class="text-input"
+              type="text"
+              maxlength="24"
+              autocomplete="off"
+              autocapitalize="off"
+              autocorrect="off"
+              spellcheck="false"
+              placeholder="如：复制、切换窗口、锁屏"
+            >
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <span class="field-label">已绑定键位（1～4 键）</span>
+              <button id="clear-chord-btn" type="button" class="inline-link-btn" hidden>清空</button>
+            </div>
+            <div id="chord-chips" class="chord-chips" aria-live="polite">
+              <span class="chord-empty-tip">点选下方按键组成单键或组合键</span>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <span class="field-sublabel">常用快捷模板</span>
+            <div id="preset-strip" class="preset-strip" aria-label="常用组合键模板"></div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <span class="field-sublabel">点选键位</span>
+              <span id="chord-count-tip" class="field-counter">0 / 4</span>
+            </div>
+            <div id="key-picker-groups" class="key-picker-groups"></div>
+          </div>
+        </div>
+
+        <!-- 面板 2：方向控件（可一键放十字方向组，或单放任意方向键） -->
+        <div id="panel-direction" class="tab-panel" role="tabpanel" aria-labelledby="tab-direction" hidden>
+          <p class="panel-lead">每个方向键均可单独拖放、调整大小（24–180px）和不透明度。</p>
+          <div id="dir-batch-block" class="quick-pack-card">
+            <div class="quick-pack-info">
+              <strong class="quick-pack-title">十字方向键组<svg class="fd-icon" width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-up"></use></svg><svg class="fd-icon" width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-down"></use></svg><svg class="fd-icon" width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-left"></use></svg><svg class="fd-icon" width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-right"></use></svg></strong>
+              <span class="quick-pack-desc">一次放置 4 个独立方向键，默认呈十字排布，之后每个键可自由微调</span>
+            </div>
+            <button id="add-dpad-pack-btn" type="button" class="pill-btn pill-primary pill-compact">放到画面上</button>
+          </div>
+
+          <div class="field-group">
+            <span class="field-sublabel">或选择单个方向键</span>
+            <div class="single-choice-grid" id="dir-single-grid">
+              <button type="button" class="choice-tile" data-dir-key="ArrowUp" data-dir-label="↑">
+                <span class="choice-glyph"><svg class="fd-icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-up"></use></svg></span>
+                <span class="choice-meta">上方向</span>
+              </button>
+              <button type="button" class="choice-tile" data-dir-key="ArrowDown" data-dir-label="↓">
+                <span class="choice-glyph"><svg class="fd-icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-down"></use></svg></span>
+                <span class="choice-meta">下方向</span>
+              </button>
+              <button type="button" class="choice-tile" data-dir-key="ArrowLeft" data-dir-label="←">
+                <span class="choice-glyph"><svg class="fd-icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-left"></use></svg></span>
+                <span class="choice-meta">左方向</span>
+              </button>
+              <button type="button" class="choice-tile" data-dir-key="ArrowRight" data-dir-label="→">
+                <span class="choice-glyph"><svg class="fd-icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-right"></use></svg></span>
+                <span class="choice-meta">右方向</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 鼠标控件 -->
+        <div id="panel-mouse" class="tab-panel" role="tabpanel" aria-labelledby="tab-mouse" hidden>
+          <div class="field-group mouse-options">
+            <span class="field-sublabel">选择按键</span>
+            <div class="mouse-choice-row">
+              <button type="button" class="choice-tile mouse-tile" data-mouse-id="MouseLeft" aria-pressed="true">
+                <svg class="mouse-choice-svg fd-icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-mouse-left"></use></svg>
+                <span class="choice-meta">左键</span>
+              </button>
+              <button type="button" class="choice-tile mouse-tile" data-mouse-id="MouseWheel" aria-pressed="false">
+                <svg class="mouse-choice-svg fd-icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-wheel"></use></svg>
+                <span class="choice-meta">滚轮</span>
+              </button>
+              <button type="button" class="choice-tile mouse-tile" data-mouse-id="MouseRight" aria-pressed="false">
+                <svg class="mouse-choice-svg fd-icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-mouse-right"></use></svg>
+                <span class="choice-meta">右键</span>
+              </button>
+            </div>
+          </div>
+          <p class="panel-lead">按住左键拖选。右键上下滑动可滚页。添加独立滚轮后，右键只响应点击。</p>
+          <button id="mouse-to-touchpad-link" type="button" class="action-crosslink">
+            <span>添加鼠标摇杆，前往「屏幕动作」<svg class="fd-icon" width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-right"></use></svg></span>
+          </button>
+          <div id="mouse-batch-block" class="quick-pack-card">
+            <div class="quick-pack-info">
+              <strong class="quick-pack-title">鼠标左右双键</strong>
+              <span class="quick-pack-desc">一起添加，分别摆放和调整</span>
+            </div>
+            <button id="add-mouse-pair-btn" type="button" class="pill-btn pill-primary pill-compact">放到画面上</button>
+          </div>
+
+          <div class="field-group">
+            <label for="mouse-name-input" class="field-label">鼠标键名称</label>
+            <input
+              id="mouse-name-input"
+              class="text-input"
+              type="text"
+              maxlength="24"
+              autocomplete="off"
+              placeholder="左键、右键或滚轮"
+            >
+          </div>
+        </div>
+
+        <p id="key-form-error" class="form-error" role="alert" hidden></p>
+      </div>
+
+      <div id="key-dialog-footer" class="modal-footer">
+        <button id="key-cancel-btn" type="button" class="pill-btn pill-surface">取消</button>
+        <button id="key-save-btn" type="submit" class="pill-btn pill-primary">放到画面上</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 全部按键清单（快速定位低不透明度/不可见键、调整叠放顺序、改键、复制、删除） -->
+  <dialog id="keys-list-dialog" class="modal modal-studio" aria-labelledby="keys-list-title">
+    <div class="modal-form">
+      <div class="modal-header modal-header-split">
+        <div>
+          <h2 id="keys-list-title" class="modal-title">画面按键清单</h2>
+          <p id="keys-list-sub" class="modal-subtitle">共 0 个按键 · 点按“定位”可高亮选中不可见按键</p>
+        </div>
+        <button id="list-close-x" type="button" class="insp-icon-btn" aria-label="关闭清单">
+          <svg class="fd-icon" width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-x"></use></svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <ul id="keys-inventory-list" class="inventory-list" aria-label="按键列表"></ul>
+      </div>
+
+      <div class="modal-footer">
+        <button id="list-reset-btn" type="button" class="pill-btn pill-ghost">恢复默认</button>
+        <button id="list-layouts" type="button" class="pill-btn pill-surface">布局方案</button>
+        <button id="list-add-btn" type="button" class="pill-btn pill-primary">+ 添加按键</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="layouts-dialog" class="modal modal-studio" aria-labelledby="layouts-title">
+    <div class="modal-form">
+      <div class="modal-header modal-header-split">
+        <div>
+          <h2 id="layouts-title" class="modal-title">布局方案</h2>
+          <p id="layouts-sub" class="modal-subtitle"></p>
+        </div>
+        <button type="button" id="layouts-close" class="insp-icon-btn" aria-label="关闭布局方案" autofocus>
+          <svg class="fd-icon" width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-x"></use></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="layouts-manage">
+          <form id="layouts-save" class="scheme-save">
+            <input class="text-input" id="layouts-name" placeholder="方案名，如「外屏办公」" aria-label="方案名" maxlength="24" autocomplete="off" enterkeyhint="done">
+            <button class="pill-btn pill-primary" type="submit">保存当前</button>
+          </form>
+          <label class="scheme-sync"><input type="checkbox" id="layouts-sync" checked><span>保存时同步备份到已连接的电脑</span></label>
+          <div class="scheme-nav" role="group" aria-label="方案来源">
+            <button type="button" id="layouts-local" aria-pressed="true">手机方案</button>
+            <button type="button" id="layouts-pc" aria-pressed="false">电脑备份</button>
+          </div>
+          <div id="layouts-rows"></div>
+          <button type="button" class="pill-btn pill-ghost" id="layouts-import">从文件导入</button>
+        </div>
+        <div id="layouts-confirm" hidden>
+          <h3 id="layouts-verify"></h3>
+          <p id="layouts-explain" class="modal-desc"></p>
+          <div class="scheme-buttons">
+            <button id="layouts-cancel" type="button" class="pill-btn pill-surface">取消</button>
+            <button id="layouts-yes" type="button" class="pill-btn pill-primary">确认</button>
+          </div>
+        </div>
+      </div>
+      <div id="layouts-feedback" role="status" aria-live="polite"></div>
+    </div>
+  </dialog>
+
+  <!-- 恢复默认确认弹窗 -->
+  <dialog id="reset-dialog" class="modal modal-compact" aria-labelledby="reset-dialog-title" aria-describedby="reset-dialog-desc">
+    <form id="reset-form" class="modal-form" method="dialog">
+      <div class="modal-header">
+        <h2 id="reset-dialog-title" class="modal-title">恢复默认按键</h2>
+      </div>
+      <div class="modal-body">
+        <p id="reset-dialog-desc" class="modal-desc">按键将恢复默认设置。当前布局会保留在「方案」的「上一次布局」中，已命名的方案不受影响。</p>
+      </div>
+      <div class="modal-footer">
+        <button id="reset-cancel-btn" type="button" class="pill-btn pill-surface">取消</button>
+        <button id="reset-confirm-btn" type="submit" class="pill-btn pill-danger">确认恢复</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="./desk.js"></script>
+</body>
+</html>

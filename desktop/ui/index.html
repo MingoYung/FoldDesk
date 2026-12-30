@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'none'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Fold Desk</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" id="fd-symbols" width="0" height="0" aria-hidden="true" focusable="false">
+  <symbol id="fd-i-add" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v14M3 10h14"/></symbol>
+  <symbol id="fd-i-alert" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.2l7.3 12.8H2.7z"/><path d="M10 8.2v3.6M10 14.2v.01"/></symbol>
+  <symbol id="fd-i-arrows" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v14M3 10h14M7.5 5.5L10 3l2.5 2.5M7.5 14.5L10 17l2.5-2.5M5.5 7.5L3 10l2.5 2.5M14.5 7.5L17 10l-2.5 2.5"/></symbol>
+  <symbol id="fd-i-batch" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6V3h3M14 3h3v3M17 14v3h-3M6 17H3v-3M7 7h6v6H7Z"/></symbol>
+  <symbol id="fd-i-bell" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8.5a5 5 0 0 1 10 0c0 4 1.5 5.5 1.5 5.5h-13S5 12.5 5 8.5z"/><path d="M8.5 16.5a1.5 1.5 0 0 0 3 0"/></symbol>
+  <symbol id="fd-i-check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></symbol>
+  <symbol id="fd-i-chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8l4 4 4-4"/></symbol>
+  <symbol id="fd-i-chevr" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.5l4.5 4.5L8 14.5"/></symbol>
+  <symbol id="fd-i-clip" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 9.5l-5 5a3 3 0 0 1-4.2-4.2l6-6a2 2 0 0 1 2.8 2.8l-6 6a1 1 0 0 1-1.4-1.4l5-5"/></symbol>
+  <symbol id="fd-i-cmd" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="15" height="11" rx="2.5"/><path d="M6 10h3M7.5 8.5v3M12 9h2.5M12 11h2.5"/></symbol>
+  <symbol id="fd-i-copy" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M13 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/></symbol>
+  <symbol id="fd-i-devices" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="11" height="8" rx="1.5"/><rect x="12.5" y="8" width="5" height="9" rx="1.5"/><path d="M5 15h5"/></symbol>
+  <symbol id="fd-i-dock" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8l4-4 4 4M6 12l4 4 4-4"/></symbol>
+  <symbol id="fd-i-down" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v14M4 11l6 6 6-6"/></symbol>
+  <symbol id="fd-i-eye" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 10C4.2 6.8 6.9 5 10 5s5.8 1.8 7.5 5c-1.7 3.2-4.4 5-7.5 5s-5.8-1.8-7.5-5Z"/><circle cx="10" cy="10" r="2.2"/></symbol>
+  <symbol id="fd-i-fit" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V3h4m6 0h4v4m0 6v4h-4m-6 0H3v-4M6 7h8v6H6z"/></symbol>
+  <symbol id="fd-i-fold" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3.5H6A2.5 2.5 0 0 0 3.5 6v8A2.5 2.5 0 0 0 6 16.5h3M11 3.5h3A2.5 2.5 0 0 1 16.5 6v8a2.5 2.5 0 0 1-2.5 2.5h-3M10 7v6"/></symbol>
+  <symbol id="fd-i-gear" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="2.6"/><path d="M10 2.5v2.2M10 15.3v2.2M2.5 10h2.2M15.3 10h2.2M4.7 4.7l1.5 1.5M13.8 13.8l1.5 1.5M4.7 15.3l1.5-1.5M13.8 6.2l1.5-1.5"/></symbol>
+  <symbol id="fd-i-globe" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="M3 10h14M10 3c2.3 2 2.3 12 0 14M10 3c-2.3 2-2.3 12 0 14"/></symbol>
+  <symbol id="fd-i-grip" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h.1m4.9 0h.1m4.9 0h.1M5 12h.1m4.9 0h.1m4.9 0h.1"/></symbol>
+  <symbol id="fd-i-image" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="15" height="13" rx="2"/><circle cx="7" cy="8" r="1.5"/><path d="M3 15l4.5-4.5 3 3 2-2 4.5 4"/></symbol>
+  <symbol id="fd-i-info" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="M10 9v4.5M10 6.6v.01"/></symbol>
+  <symbol id="fd-i-joy" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><circle cx="10" cy="10" r="2.6"/></symbol>
+  <symbol id="fd-i-kbd" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="16" height="10" rx="2"/><path d="M5 8.2h.01M8 8.2h.01M11 8.2h.01M14 8.2h.01M6 11.8h8"/></symbol>
+  <symbol id="fd-i-lan" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7.5" y="2.5" width="5" height="4" rx="1"/><rect x="2.5" y="13.5" width="5" height="4" rx="1"/><rect x="12.5" y="13.5" width="5" height="4" rx="1"/><path d="M10 6.5V10M5 13.5V10h10v3.5"/></symbol>
+  <symbol id="fd-i-landscape" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="15" height="8" rx="2"/><path d="M15 9v2"/></symbol>
+  <symbol id="fd-i-layout" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="6" height="6" rx="1.8"/><rect x="11" y="3" width="6" height="6" rx="1.8"/><rect x="3" y="11" width="6" height="6" rx="1.8"/><path d="M14 11.2v5.6M11.2 14h5.6"/></symbol>
+  <symbol id="fd-i-left" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10H3m6-6-6 6 6 6"/></symbol>
+  <symbol id="fd-i-list" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h12M4 10h12M4 15h9"/></symbol>
+  <symbol id="fd-i-lock" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="9" width="11" height="8" rx="2"/><path d="M7 9V7a3 3 0 0 1 6 0v2"/></symbol>
+  <symbol id="fd-i-max" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="10" height="10" rx="1.2"/></symbol>
+  <symbol id="fd-i-mic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="6" height="10" rx="3"/><path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v2.5"/></symbol>
+  <symbol id="fd-i-micoff" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="6" height="10" rx="3"/><path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v2.5M3 3l14 14"/></symbol>
+  <symbol id="fd-i-min" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10h10"/></symbol>
+  <symbol id="fd-i-monitor" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="15" height="10" rx="1.6"/><path d="M7 17h6M10 13.5V17"/></symbol>
+  <symbol id="fd-i-more" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10h.01M10 10h.01M15 10h.01"/></symbol>
+  <symbol id="fd-i-mouse" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2a6 6 0 0 1 6 6v4a6 6 0 0 1-12 0V8a6 6 0 0 1 6-6ZM10 6v2M4 10h12"/></symbol>
+  <symbol id="fd-i-mouse-left" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2a6 6 0 0 1 6 6v4a6 6 0 0 1-12 0V8a6 6 0 0 1 6-6ZM10 6v2M4 10h12"/><path d="M10 2v8"/><path d="M5 9v-2.5l4-3.5v6Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="fd-i-mouse-right" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2a6 6 0 0 1 6 6v4a6 6 0 0 1-12 0V8a6 6 0 0 1 6-6ZM10 6v2M4 10h12"/><path d="M10 2v8"/><path transform="translate(20 0) scale(-1 1)" d="M5 9v-2.5l4-3.5v6Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="fd-i-phone" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="2.5" width="9" height="15" rx="2"/><path d="M9 15h2"/></symbol>
+  <symbol id="fd-i-pointer" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.5l10 6-4.3 1.2L8.6 15z"/></symbol>
+  <symbol id="fd-i-portrait" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="8" height="15" rx="2"/><path d="M9 15h2"/></symbol>
+  <symbol id="fd-i-power" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v6.5"/><path d="M6.1 5.7a6 6 0 1 0 7.8 0"/></symbol>
+  <symbol id="fd-i-qr" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="12" y="3" width="5" height="5" rx="1"/><rect x="3" y="12" width="5" height="5" rx="1"/><path d="M12 12h2v2M17 12v5h-5M12 16v1"/></symbol>
+  <symbol id="fd-i-rates" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V4M3 7l3-3 3 3M14 4v12M11 13l3 3 3-3"/></symbol>
+  <symbol id="fd-i-record" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7.4"/><circle cx="10" cy="10" r="2.6" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="fd-i-refresh" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10a6 6 0 1 1-1.8-4.3M16 3.5V7h-3.5"/></symbol>
+  <symbol id="fd-i-restore" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9v9H4zM7 7V4h9v9h-3"/></symbol>
+  <symbol id="fd-i-ribs" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h6M6 8h8M6 12h8M7 16h6"/></symbol>
+  <symbol id="fd-i-right" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h14m-6-6 6 6-6 6"/></symbol>
+  <symbol id="fd-i-send" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 16V4.5M5 9.5l5-5 5 5"/></symbol>
+  <symbol id="fd-i-shield" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.8l6 2.4v4.3c0 3.7-2.6 6.4-6 7.7-3.4-1.3-6-4-6-7.7V5.2z"/><path d="M7.4 10l1.9 1.9 3.4-3.6"/></symbol>
+  <symbol id="fd-i-speed" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15a7.5 7.5 0 1 1 14 0M10 12l4-5M10 12v.2"/></symbol>
+  <symbol id="fd-i-stop" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="12" height="12" rx="2" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="fd-i-up" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17V3M4 9l6-6 6 6"/></symbol>
+  <symbol id="fd-i-upload" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13V3.5M6 7.5l4-4 4 4M3.5 13v2.5a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V13"/></symbol>
+  <symbol id="fd-i-video" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="15" height="12" rx="2"/><path d="m8 7 5 3-5 3z"/></symbol>
+  <symbol id="fd-i-wheel" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="8" height="15" rx="4"/><path d="M10 6v3"/></symbol>
+  <symbol id="fd-i-wifi" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7.8a12 12 0 0 1 16 0M5 11a7.5 7.5 0 0 1 10 0M8.4 14a2.7 2.7 0 0 1 3.2 0M10 16h.01"/></symbol>
+  <symbol id="fd-i-x" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></symbol>
+</svg>
+  <div id="app" class="shell" data-status="init" data-view="devices" data-hydrated="false" data-chrome="native" data-maximized="false">
+    <!-- 一体化自定义窗顶（仅在支持无边框窗顶的新版宿主返回 maximized/nativeDrag 后启用） -->
+    <header id="window-chrome" class="window-chrome" data-scrolled="false" aria-label="窗口控制" hidden>
+      <div class="chrome-drag-strip" data-window-drag="true">
+        <div class="chrome-brand" aria-hidden="true">
+          <img class="chrome-brand-icon" src="./icon.svg" alt="" width="20" height="20">
+          <span class="chrome-brand-name">Fold Desk</span>
+        </div>
+        <span id="chrome-context-label" class="chrome-context-label" aria-hidden="true">全部设备</span>
+      </div>
+
+      <div class="window-controls" data-window-nodrag="true" role="group" aria-label="窗口操作">
+        <button id="win-min-btn" type="button" class="window-btn window-btn-min" aria-label="最小化" title="最小化">
+          <svg class="window-btn-ico fd-icon" width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-min"></use></svg>
+        </button>
+        <button id="win-max-btn" type="button" class="window-btn window-btn-max" aria-label="最大化" title="最大化">
+          <svg id="win-max-ico" class="window-btn-ico fd-icon" width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-max"></use></svg>
+          <svg id="win-restore-ico" class="window-btn-ico fd-icon" width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-restore"></use></svg>
+        </button>
+        <button id="win-close-btn" type="button" class="window-btn window-btn-close" aria-label="关闭窗口到系统托盘" title="关闭到系统托盘">
+          <svg class="window-btn-ico fd-icon" width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-x"></use></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 左侧导航栏（设备管理器骨架 + Fold Desk 钛黑视觉） -->
+    <aside class="sidebar" aria-label="主导航">
+      <div class="brand" data-window-drag="true">
+        <img class="brand-icon" src="./icon.svg" alt="" width="20" height="20">
+        <div class="brand-meta">
+          <span class="brand-name">Fold Desk</span>
+          <span class="brand-tag">电脑端工作台</span>
+        </div>
+      </div>
+
+      <nav class="nav-scroll" aria-label="工作台页面">
+        <div class="nav-group">
+          <span class="nav-group-label">我的设备</span>
+          <button
+            id="nav-devices"
+            type="button"
+            class="nav-item is-active"
+            data-nav="devices"
+            aria-current="page"
+          >
+            <svg class="nav-ico fd-icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-devices"></use></svg>
+            <span class="nav-label">全部设备</span>
+            <span id="nav-device-count" class="nav-count" hidden>0</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <span class="nav-group-label">系统与连接</span>
+          <button
+            id="nav-settings"
+            type="button"
+            class="nav-item"
+            data-nav="settings"
+          >
+            <svg class="nav-ico fd-icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-gear"></use></svg>
+            <span class="nav-label">网络与设置</span>
+            <span id="nav-dirty-dot" class="nav-dirty-dot" hidden aria-label="有未保存更改"></span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="service-mini" role="status" aria-live="polite">
+          <div class="service-mini-head">
+            <span id="sidebar-status-dot" class="status-dot" data-tone="neutral" aria-hidden="true"></span>
+            <span id="sidebar-status-text" class="service-mini-label">等待服务</span>
+          </div>
+          <span id="sidebar-status-sub" class="service-mini-sub">正在同步本机状态</span>
+        </div>
+
+        <div class="sidebar-footer-actions">
+          <button id="sidebar-toggle-service-btn" type="button" class="btn btn-surface btn-sm btn-block" disabled>
+            暂停服务
+          </button>
+          <button id="sidebar-quit-btn" aria-label="退出 Fold Desk" title="退出 Fold Desk" type="button" class="btn btn-ghost btn-sm btn-block btn-quit">
+            <svg class="btn-ico fd-icon" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-power"></use></svg>
+            <span>退出</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 右侧主内容画布 -->
+    <main class="main-stage" id="main-stage" tabindex="-1">
+      <!-- 全局错误提示条（仅在后端返回真实 error 时显示） -->
+      <div id="error-banner" class="alert-banner" role="alert" hidden>
+        <svg class="alert-ico fd-icon" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-alert"></use></svg>
+        <div class="alert-content">
+          <strong class="alert-title">服务状态提示</strong>
+          <p id="error-banner-text" class="alert-text"></p>
+        </div>
+      </div>
+
+      <!-- 视图 1：全部设备 -->
+      <section id="view-devices" class="view-pane" aria-labelledby="devices-heading">
+        <header class="view-header">
+          <div class="view-header-copy">
+            <h1 id="devices-heading" class="view-title" tabindex="-1">全部设备</h1>
+            <p id="devices-subtitle" class="view-subtitle">管理本机连接和已配对的手机。</p>
+          </div>
+        </header>
+
+        <!-- 初始等待状态（首次打开未收到状态前：绝不展示假设备与二维码） -->
+        <div id="boot-card" class="boot-card" role="status" aria-live="polite">
+          <div class="boot-spinner" aria-hidden="true"></div>
+          <div class="boot-copy">
+            <h2 class="boot-title">正在连接 Fold Desk 本机服务</h2>
+            <p class="boot-desc">等待读取真实服务状态与设备列表，加载完成前不会展示二维码或网络信息。</p>
+          </div>
+        </div>
+
+        <!-- 已加载内容区 -->
+        <div id="devices-content" class="devices-stack" hidden>
+          <!-- 已配对手机的实时状态 -->
+          <section id="live-banner" class="callout-card callout-connected" hidden>
+            <div class="callout-lead">
+              <span class="callout-badge-ico callout-badge-emerald" aria-hidden="true">
+                <svg class="fd-icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-phone"></use></svg>
+              </span>
+              <div class="callout-text">
+                <h2 class="callout-title"><span id="live-banner-title"></span><span id="live-status" role="status"></span><span id="standby-clock" role="timer" hidden></span></h2>
+                <p id="live-banner-desc" role="status" class="callout-desc">可选择或拖入一个本地文件，在手机确认后保存。</p>
+              </div>
+            </div>
+            <div class="callout-actions">
+              <button id="live-send-file-btn" type="button" class="btn btn-primary" aria-describedby="live-banner-desc send-hint" disabled><svg class="fd-icon" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-send"></use></svg><span>发文件到手机</span></button>
+              <span id="send-hint" hidden></span>
+            </div>
+          </section>
+
+          <!-- 一次性二维码展示舞台（仅当后端送来有效 PNG data URL 时显示） -->
+          <section id="qr-card" class="qr-stage" data-expired="false" aria-labelledby="qr-title" hidden>
+            <div class="qr-visual-col">
+              <div class="qr-frame" aria-label="一次性配对二维码">
+                <span class="qr-corner qr-tl" aria-hidden="true"></span>
+                <span class="qr-corner qr-tr" aria-hidden="true"></span>
+                <span class="qr-corner qr-bl" aria-hidden="true"></span>
+                <span class="qr-corner qr-br" aria-hidden="true"></span>
+                <div class="qr-quiet-zone">
+                  <img id="qr-image" class="qr-img" alt="Fold Desk 一次性配对二维码" width="184" height="184">
+                </div>
+                <div id="qr-expired-mask" class="qr-expired-mask" hidden>
+                  <span class="qr-expired-badge">二维码已过期</span>
+                  <button id="qr-mask-refresh-btn" type="button" class="btn btn-primary btn-sm">刷新二维码</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="qr-info-col">
+              <div class="qr-head">
+                <div>
+                  <span id="qr-kicker" class="qr-kicker">一次性配对码</span>
+                  <h2 id="qr-title" class="qr-title">使用手机 Fold Desk 扫描配对</h2>
+                </div>
+                <span id="qr-countdown-pill" class="pill-badge pill-mono" data-tone="sapphire">一次性有效</span>
+              </div>
+
+              <div id="qr-ttl-bar-wrap" class="qr-ttl-track" aria-hidden="true" hidden>
+                <div id="qr-ttl-fill" class="qr-ttl-fill"></div>
+              </div>
+
+              <ol class="qr-steps">
+                <li id="qr-step-1">在手机打开 Fold Desk，点击“扫码连接电脑”。</li>
+                <li id="qr-step-2">对准左侧二维码完成核验与配对，成功后将自动建立直连。</li>
+              </ol>
+
+              <p id="qr-privacy-note" class="qr-note">此二维码仅限本次一次性使用，过期或隐藏后自动失效，不保存明文凭据。</p>
+
+              <div class="qr-actions">
+                <button id="qr-refresh-btn" type="button" class="btn btn-primary">
+                  <svg class="btn-ico fd-icon" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-refresh"></use></svg>
+                  <span>刷新二维码</span>
+                </button>
+                <button id="qr-hide-btn" type="button" class="btn btn-surface">隐藏二维码</button>
+              </div>
+
+              <!-- 默认折叠的手动配对信息（仅在当前未过期二维码活跃且用户主动展开时显示） -->
+              <div id="qr-manual-wrap" class="qr-manual-wrap">
+                <button
+                  id="qr-manual-toggle"
+                  type="button"
+                  class="manual-toggle-btn"
+                  aria-expanded="false"
+                  aria-controls="qr-manual-panel"
+                >
+                  <span id="qr-manual-toggle-text" class="manual-toggle-text">手动配对信息</span>
+                  <span id="qr-manual-toggle-sub" class="manual-toggle-sub">核对指纹或手动输入时展开</span>
+                  <svg class="manual-toggle-chevron fd-icon" width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-chev"></use></svg>
+                </button>
+                <div id="qr-manual-panel" class="qr-manual-panel" role="region" aria-label="手动配对信息" hidden>
+                  <p id="manual-security-note" class="manual-security-note">仅供核对证书指纹或在手机手动输入使用；关闭、刷新、过期、完成配对或暂停服务时将自动清除并折叠。</p>
+                  <dl class="manual-dl">
+                    <div id="manual-row-lan" class="manual-row" hidden>
+                      <div class="manual-key-row">
+                        <dt class="manual-key">局域网地址</dt>
+                        <button id="manual-copy-lan-btn" type="button" class="source-tag source-tag-btn">复制地址</button>
+                      </div>
+                      <dd id="manual-val-lan" class="manual-val mono"></dd>
+                    </div>
+                    <div id="manual-row-wan" class="manual-row" hidden>
+                      <dt class="manual-key">公网入口</dt>
+                      <dd id="manual-val-wan" class="manual-val mono"></dd>
+                    </div>
+                    <div id="manual-row-fp" class="manual-row" hidden>
+                      <dt class="manual-key">完整证书指纹（SHA-256 · 64 位）</dt>
+                      <dd id="manual-val-fp" class="manual-val manual-val-fp mono"></dd>
+                    </div>
+                    <div id="manual-row-code" class="manual-row" hidden>
+                      <dt class="manual-key">当前一次性配对码</dt>
+                      <dd id="manual-val-code" class="manual-val manual-val-code mono"></dd>
+                    </div>
+                  </dl>
+                  <p id="manual-empty-note" class="manual-empty-note" hidden>当前未获取到可展示的手动配对信息。</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <div class="connection-grid">
+            <section class="entry-panel" aria-labelledby="entry-heading">
+              <div class="entry-head"><h2 id="entry-heading">连接入口</h2><span id="publication-tag" hidden>已公布</span></div>
+              <div id="pc-lan-strip" class="entry-row">
+                <svg class="fd-icon" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-lan"></use></svg><span>局域网</span>
+                <code id="pc-lan-value" class="mono"></code>
+                <button id="pc-copy-lan-btn" type="button" title="复制局域网地址" aria-label="复制局域网地址" disabled><svg class="fd-icon" width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-copy"></use></svg></button>
+              </div>
+              <button class="entry-row" id="entry-adapter" type="button">
+                <svg class="fd-icon" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-wifi"></use></svg><span>网卡</span><span id="entry-adapter-value"></span><svg class="fd-icon" width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-chevr"></use></svg>
+              </button>
+              <button class="entry-row" id="entry-public" type="button">
+                <svg class="fd-icon" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-globe"></use></svg><span>公网入口</span><span id="entry-public-value"></span><svg class="fd-icon" width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-chevr"></use></svg>
+              </button>
+            </section>
+          <section id="pair-banner" class="callout-card" aria-labelledby="pair-banner-title" hidden>
+            <div class="callout-lead">
+              <span class="callout-badge-ico" aria-hidden="true">
+                <svg class="fd-icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-qr"></use></svg>
+              </span>
+              <div class="callout-text">
+                <h2 id="pair-banner-title" class="callout-title">配对手机</h2>
+                <p id="pair-banner-desc" class="callout-desc">在手机打开 Fold Desk 并点击“扫码连接电脑”。一次性二维码仅在你点击后生成，配对后下次打开手机将自动直连。</p>
+              </div>
+            </div>
+            <div class="callout-actions">
+              <button id="banner-show-qr-btn" type="button" class="btn btn-primary">
+                <svg class="btn-ico fd-icon" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-qr"></use></svg>
+                <span>显示配对码</span>
+              </button>
+              <span id="banner-qr-hint" class="inline-hint" hidden></span>
+            </div>
+          </section>
+            <section id="paired-info" class="paired-info" aria-labelledby="pair-heading" hidden>
+              <h2 id="pair-heading"><svg class="fd-icon" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-shield"></use></svg> 配对管理</h2>
+              <p id="pair-note">仅允许已配对的手机访问。更换手机前，请先撤销当前授权。</p>
+                  <button id="phone-route-qr-btn" type="button" class="btn btn-surface" hidden>同步新地址</button>
+            </section>
+          </div>
+
+          <!-- 本机与已配对手机 -->
+          <section class="device-group" aria-labelledby="group-pc-heading">
+            <div class="group-head">
+              <h2 id="group-pc-heading" class="group-title">
+                <span>设备</span>
+                <span class="group-count" id="device-total">1</span>
+              </h2>
+            </div>
+
+            <article class="device-card device-card-pc" aria-label="本机电脑">
+              <div class="device-main">
+                <div class="device-icon-tile tile-pc" aria-hidden="true">
+                  <svg class="fd-icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-monitor"></use></svg>
+                </div>
+
+                <div class="device-copy">
+                  <div class="device-title-row">
+                    <h3 id="pc-name" class="device-name">本机电脑</h3>
+                    <span class="self-tag">当前电脑</span>
+                  </div>
+                  <div class="device-meta-row">
+                    <span class="mic-install">
+                    <span id="pc-mic-chip" class="meta-chip" data-tone="warn">
+                      <svg class="meta-ico fd-icon" width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-mic"></use></svg>
+                      <span id="pc-mic-text">虚拟麦克风未启用</span>
+                    </span>
+                    <button id="pc-mic-help-btn" type="button" class="driver-link" hidden>
+                      <span>获取官方驱动</span>
+                    </button>
+                    </span>
+                    <button id="pc-autostart-chip" type="button" class="meta-chip meta-chip-btn" data-tone="neutral">
+                      <span id="pc-autostart-text">登录启动已关</span>
+                    </button>
+                    <span id="pc-lan-dual-chip" class="meta-chip" data-tone="sapphire" hidden>双栈监听 (IPv4+IPv6)</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="device-actions">
+                <button id="pc-network-btn" type="button" class="btn btn-ghost">网络设置</button>
+                <details id="pc-extra" hidden>
+                  <summary aria-label="更多操作" title="更多操作"><svg class="fd-icon" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-more"></use></svg></summary>
+                  <div id="pc-overflow"></div>
+                </details>
+              </div>
+            </article>
+          </section>
+
+          <!-- 设备分组 2：已配对手机（仅在收到真实 state.paired=true 后显示） -->
+          <section id="phone-group" class="device-group" aria-labelledby="group-phone-heading" hidden>
+            <div class="group-head">
+              <h2 id="group-phone-heading" class="group-title">
+                <span>手机</span>
+                <span id="phone-group-count" class="group-count">1</span>
+              </h2>
+            </div>
+
+            <!-- 已配对手机卡片 -->
+            <article id="phone-paired-card" class="device-card device-card-phone" aria-label="已配对手机">
+              <div class="device-row-top">
+                <div class="device-main">
+                  <div id="phone-icon-tile" class="device-icon-tile tile-phone" aria-hidden="true">
+                    <svg class="fd-icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-phone"></use></svg>
+                  </div>
+
+                  <div class="device-copy">
+                    <div class="device-title-row">
+                      <h3 id="phone-name" class="device-name">已配对手机</h3>
+                      <span id="phone-status-pill" class="pill-badge" data-tone="neutral">
+                        <span class="pill-dot" aria-hidden="true"></span>
+                        <span id="phone-status-text">未连接</span>
+                      </span>
+                    </div>
+                    <p id="phone-desc" class="device-desc">已授权这台手机，下次打开手机端 Fold Desk 将自动尝试直连。</p>
+                  </div>
+                </div>
+
+                <div class="device-actions">
+                  <button id="phone-revoke-btn" type="button" class="btn btn-danger-subtle" aria-expanded="false" aria-controls="revoke-confirm">
+                    撤销手机
+                  </button>
+                </div>
+              </div>
+
+              <!-- 二次确认撤销条 -->
+              <div id="revoke-confirm" class="confirm-drawer" role="region" aria-label="确认撤销手机配对" hidden>
+                <div class="confirm-copy">
+                  <strong id="revoke-confirm-title" class="confirm-title">确认撤销已配对手机的授权？</strong>
+                  <p class="confirm-desc">撤销后该手机会立即断开，且无法再自动连接本机；如需重新使用，请再次扫码配对。</p>
+                </div>
+                <div class="confirm-actions">
+                  <button id="revoke-cancel-btn" type="button" class="btn btn-ghost btn-sm">取消</button>
+                  <button id="revoke-confirm-btn" type="button" class="btn btn-danger btn-sm">确认撤销手机</button>
+                </div>
+              </div>
+            </article>
+          </section>
+        </div>
+      </section>
+
+      <!-- 视图 2：网络与设置（私密网络详情仅在此视图展示） -->
+      <section id="view-settings" class="view-pane" aria-labelledby="settings-heading" hidden>
+        <header class="view-header">
+          <div class="view-header-copy">
+            <h1 id="settings-heading" class="view-title">网络与设置</h1>
+            <p class="view-subtitle">配置开机自启、局域网监听网卡与可选公网直连入口。</p>
+          </div>
+        </header>
+
+        <div class="settings-stack">
+          <!-- 卡片 1：常规与启动 -->
+          <section class="panel-card" aria-labelledby="general-settings-title">
+            <div class="panel-head">
+              <h2 id="general-settings-title" class="panel-title">启动与服务</h2>
+              <span id="settings-status-pill" class="pill-badge" data-tone="neutral">
+                <span class="pill-dot" aria-hidden="true"></span>
+                <span id="settings-status-text">等待同步</span>
+              </span>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-copy">
+                <span id="autostart-label" class="setting-title">登录 Windows 时启动 Fold Desk</span>
+                <p class="setting-desc">开启后登录系统即自动运行本机直连服务，手机打开即可自动连接。</p>
+              </div>
+              <button
+                id="autostart-switch"
+                type="button"
+                class="switch"
+                role="switch"
+                aria-checked="false"
+                aria-labelledby="autostart-label"
+                disabled
+              >
+                <span class="switch-thumb" aria-hidden="true"></span>
+              </button>
+            </div>
+
+            <div class="setting-divider"></div>
+
+            <div class="setting-row">
+              <div class="setting-copy">
+                <span class="setting-title">本机远控服务</span>
+                <p id="settings-service-desc" class="setting-desc">可随时暂停或恢复服务，或彻底退出 Fold Desk 进程。</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- 卡片 2：外网直连（仅在宿主提供 discovery 字段时显示，兼容旧宿主） -->
+          <section id="discovery-card" class="panel-card panel-card-discovery" aria-labelledby="discovery-settings-title" hidden>
+            <div class="panel-head">
+              <div class="panel-head-copy">
+                <h2 id="discovery-settings-title" class="panel-title">外网直连</h2>
+                <p class="panel-desc">离开家庭局域网时，协助已配对手机直接找到这台电脑。</p>
+              </div>
+              <span id="discovery-status-pill" class="pill-badge" data-tone="neutral">
+                <span class="pill-dot" aria-hidden="true"></span>
+                <span id="discovery-status-text">已关闭</span>
+              </span>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-copy">
+                <span id="discovery-label" class="setting-title">启用外网直连协助</span>
+                <p class="setting-desc">首次仍需在家用手机扫电脑二维码完成配对；开启后使用可选免费公共信令只协助已配对设备建立直连。信令中介可见接入 IP、时间、临时 ICE 协商参数和 DTLS 指纹；真实候选地址与长期凭据均在加密内容内，屏幕、声音与输入控制仍走设备间直连。切换后请让已配对手机在家或已有安全直连入口连接一次来同步设置。关闭后电脑立即停止协助，未同步手机可能仍尝试联系公共信令。</p>
+              </div>
+              <button
+                id="discovery-switch"
+                type="button"
+                class="switch"
+                role="switch"
+                aria-checked="false"
+                aria-labelledby="discovery-label"
+                aria-describedby="discovery-status-desc"
+                disabled
+              >
+                <span class="switch-thumb" aria-hidden="true"></span>
+              </button>
+            </div>
+
+            <div class="discovery-status-box" role="status" aria-live="polite">
+              <p id="discovery-status-desc" class="discovery-status-desc">当前未启用外网直连协助；同一局域网下仍可直接连接。</p>
+              <span id="discovery-sync-note" class="discovery-sync-note" hidden>正在等待本机确认状态…</span>
+            </div>
+          </section>
+
+          <!-- 卡片 3：局域网网卡与公网入口 -->
+          <section class="panel-card" aria-labelledby="network-settings-title">
+            <div class="panel-head">
+              <div>
+                <h2 id="network-settings-title" class="panel-title">局域网与公网连接</h2>
+                <p class="panel-desc">仅在需要指定网卡或开启外出公网直连时调整；默认自动匹配局域网网卡。</p>
+              </div>
+              <span id="net-dirty-badge" class="pill-badge" data-tone="champagne" hidden>未保存更改</span>
+            </div>
+
+            <!-- 当前生效入口概览（仅在设置页展示，首次打开主页不暴露） -->
+            <div id="net-active-summary" class="summary-grid" hidden>
+              <div class="summary-item">
+                <div class="summary-item-head">
+                  <span class="summary-label">当前局域网入口</span>
+                  <div class="summary-head-actions">
+                    <button id="net-copy-lan-btn" type="button" class="source-tag source-tag-btn" hidden>复制 IPv4</button>
+                    <button id="net-copy-v6-btn" type="button" class="source-tag source-tag-btn" hidden>复制 IPv6</button>
+                  </div>
+                </div>
+                <span id="net-lan-value" class="summary-value mono">尚未上报</span>
+                <span id="net-lan-sub" class="summary-sub mono" hidden></span>
+              </div>
+              <div class="summary-item">
+                <div class="summary-item-head">
+                  <span class="summary-label">实际公布公网入口</span>
+                  <span id="net-wan-source-badge" class="source-tag" data-tone="neutral" hidden></span>
+                </div>
+                <span id="net-wan-value" class="summary-value mono">暂无公网入口（可局域网使用）</span>
+                <span id="net-wan-sub" class="summary-sub" hidden></span>
+              </div>
+            </div>
+
+            <form id="network-form" class="form-stack" autocomplete="off" novalidate>
+              <div class="field">
+                <label class="field-label" for="net-interface">局域网网卡选择</label>
+                <div class="select-wrap">
+                  <select id="net-interface" class="field-select" name="address" disabled>
+                    <option value="">自动选择局域网网卡</option>
+                  </select>
+                  <svg class="select-chevron fd-icon" width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><use href="#fd-i-chev"></use></svg>
+                </div>
+                <p id="net-interface-hint" class="field-hint">选择“自动”将由本机服务挑选当前可用的局域网接口；多网卡或虚拟机环境下可手动固定。</p>
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="net-wan">手工公网入口（可选 · HTTPS IPv4 / IPv6 / DDNS）</label>
+                <input
+                  id="net-wan"
+                  class="field-input mono"
+                  type="url"
+                  name="wan"
+                  inputmode="url"
+                  spellcheck="false"
+                  autocapitalize="off"
+                  placeholder="例如 https://home.example.com:8443 或 https://[2001:db8::10]:8443"
+                  disabled
+                >
+                <p class="field-hint">填写支持 HTTPS 的公网 IPv4、带方括号与端口的 IPv6 或 DDNS 入口（不含路径、查询或片段）。留空表示不指定手工入口；IPv6 网卡归属由本机服务最终核验。</p>
+              </div>
+
+              <!-- UDP 固定端口规范卡片 -->
+              <div class="spec-callout" role="note" aria-label="UDP 映射端口说明">
+                <span class="spec-tag mono">UDP 47990</span>
+                <div class="spec-copy">
+                  <strong class="spec-title">公网直连媒体端口固定映射 UDP 47990</strong>
+                  <p class="spec-desc">配置公网访问时，请在路由器将外部 UDP 47990 固定转发至本机 UDP 47990，无需额外中继服务器。</p>
+                </div>
+              </div>
+
+              <p id="net-error" class="inline-alert" role="alert" hidden></p>
+
+              <div class="form-actions">
+                <button id="net-save-btn" type="submit" class="btn btn-primary" disabled>保存网络设置</button>
+                <button id="net-reset-btn" type="button" class="btn btn-ghost" disabled>还原当前配置</button>
+              </div>
+            </form>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 轻提示与屏幕阅读器播报 -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div id="sr-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="./app.js" defer></script>
+  <script src="./harness-guide-data.js" defer></script>
+  <script src="./harness-guide.js" defer></script>
+</body>
+</html>

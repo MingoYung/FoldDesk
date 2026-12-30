@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024"><defs><clipPath id="tile"><rect width="1024" height="1024" rx="225.28"/></clipPath></defs><g transform="translate(512 512) scale(0.88) translate(-512 -512)" clip-path="url(#tile)">
+  <!-- 方案 A「穿越折缝」：深色玻璃屏（远控画面）+ 钛灰控制面 + 蓝色折缝光 + 跨越折缝的反色光标。
+       全出血背景，主体位于 Android/HarmonyOS 自适应图标 66% 安全圆内。 -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1f232b"/><stop offset="1" stop-color="#0a0c10"/>
+    </linearGradient>
+    <radialGradient id="sheen" cx="50%" cy="0%" r="75%">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".07"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3a4251"/><stop offset=".6" stop-color="#1d222b"/><stop offset="1" stop-color="#14181f"/>
+    </linearGradient>
+    <radialGradient id="seamwash" cx="100%" cy="50%" r="70%">
+      <stop offset="0" stop-color="#5ea8ff" stop-opacity=".22"/><stop offset="1" stop-color="#5ea8ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ti" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f4f6f9"/><stop offset=".55" stop-color="#d4dae3"/><stop offset="1" stop-color="#a7b1bf"/>
+    </linearGradient>
+    <linearGradient id="rimL" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".30"/><stop offset="1" stop-color="#ffffff" stop-opacity=".04"/>
+    </linearGradient>
+    <filter id="drop" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="16" stdDeviation="20" flood-color="#000000" flood-opacity=".55"/>
+    </filter>
+    <filter id="glow" x="-400%" y="-10%" width="900%" height="120%"><feGaussianBlur stdDeviation="8"/></filter>
+    <filter id="cshadow" x="-40%" y="-30%" width="180%" height="170%">
+      <feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#000000" flood-opacity=".45"/>
+    </filter>
+    <clipPath id="cl"><rect x="0" y="0" width="512" height="1024"/></clipPath>
+    <clipPath id="cr"><rect x="512" y="0" width="512" height="1024"/></clipPath>
+  </defs>
+
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <rect width="1024" height="1024" fill="url(#sheen)"/>
+  <g transform="translate(512 512) scale(1.22) translate(-512 -512)">
+
+  <g filter="url(#drop)">
+    <path d="M384 296H486A14 14 0 0 1 500 310V714A14 14 0 0 1 486 728H384A88 88 0 0 1 296 640V384A88 88 0 0 1 384 296Z" fill="url(#glass)"/>
+    <path d="M538 296H640A88 88 0 0 1 728 384V640A88 88 0 0 1 640 728H538A14 14 0 0 1 524 714V310A14 14 0 0 1 538 296Z" fill="url(#ti)"/>
+  </g>
+  <path d="M384 296H486A14 14 0 0 1 500 310V714A14 14 0 0 1 486 728H384A88 88 0 0 1 296 640V384A88 88 0 0 1 384 296Z" fill="url(#seamwash)"/>
+  <path d="M384 296H486A14 14 0 0 1 500 310V714A14 14 0 0 1 486 728H384A88 88 0 0 1 296 640V384A88 88 0 0 1 384 296Z" fill="none" stroke="url(#rimL)" stroke-width="3"/>
+  <path d="M538 296H640A88 88 0 0 1 728 384V640A88 88 0 0 1 640 728H538A14 14 0 0 1 524 714V310A14 14 0 0 1 538 296Z" fill="none" stroke="#ffffff" stroke-opacity=".7" stroke-width="2"/>
+
+  <!-- 折缝光 -->
+  <rect x="505" y="304" width="14" height="416" rx="7" fill="#5ea8ff" opacity=".6" filter="url(#glow)"/>
+  <rect x="510" y="312" width="4" height="400" rx="2" fill="#a9d0ff"/>
+
+  <!-- 跨越折缝的光标：在屏幕侧为白、在控制面侧为石墨 -->
+  <g filter="url(#cshadow)">
+    <path clip-path="url(#cl)" d="M446 410L446 616L496 570L530 644L566 628L532 556L600 552Z" fill="#f4f6fa" stroke="#f4f6fa" stroke-width="10" stroke-linejoin="round"/>
+    <path clip-path="url(#cr)" d="M446 410L446 616L496 570L530 644L566 628L532 556L600 552Z" fill="#12161d" stroke="#12161d" stroke-width="10" stroke-linejoin="round"/>
+  </g>
+  </g>
+</g></svg>

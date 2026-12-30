@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fold Desk Obsidian Studio startup palette (aligned with desk.css & launcher.svg) -->
+    <color name="folddesk_startup_void">#07090D</color>
+    <color name="folddesk_startup_canvas">#0B0E14</color>
+    <color name="folddesk_startup_surface">#131823</color>
+    <color name="folddesk_startup_surface_deep">#0E121B</color>
+    <color name="folddesk_startup_ink_primary">#F4F6FA</color>
+    <color name="folddesk_startup_ink_secondary">#A8B3C6</color>
+    <color name="folddesk_startup_sapphire">#4EA1FF</color>
+    <color name="folddesk_startup_sapphire_bright">#7BC4FF</color>
+    <color name="folddesk_startup_champagne">#F0BE74</color>
+    <color name="folddesk_startup_rose">#FB7185</color>
+</resources>
